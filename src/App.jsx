@@ -10,10 +10,20 @@ import BackupDialog from './components/BackupDialog';
 import { Squiggle, Star, Zigzag } from './components/Deco';
 import { C } from './lib/palette';
 
-const readHash = () => {
-  const id = window.location.hash.replace(/^#\/?/, '');
-  return TABS.some((t) => t.id === id) ? id : 'yolculuk';
+// Adres biçimi: #/sekme ya da #/sekme/bölüm (ör. #/yolculuk/gizlilik)
+const parseHash = () => {
+  const [id, anchor] = window.location.hash.replace(/^#\/?/, '').split('/');
+  return { id: TABS.some((t) => t.id === id) ? id : 'yolculuk', anchor };
 };
+const readHash = () => parseHash().id;
+
+/** Sekme değişince en üste, adreste bir bölüm varsa sayfa çizildikten sonra o bölüme kaydırır. */
+function scrollForHash() {
+  const { anchor } = parseHash();
+  if (!anchor) return window.scrollTo({ top: 0 });
+  // Yumuşak kaydırma, o sırada çizilen yolculuk resmi yüzünden yarıda kesilebiliyor; anında kaydırılır
+  setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }), 250);
+}
 
 export default function App() {
   const { data } = useApp();
@@ -25,8 +35,9 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       setTab(readHash());
-      window.scrollTo({ top: 0 });
+      scrollForHash();
     };
+    if (parseHash().anchor) scrollForHash();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);

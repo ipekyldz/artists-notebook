@@ -10,7 +10,7 @@ import { Burst, Clip, Confetti, Pencil, Sparkle, Squiggle, Star, SunFace, WeekMo
 import { C, weekColor } from '../lib/palette';
 import WeekDetail from './WeekDetail';
 import JourneyPoster from './JourneyPoster';
-import { RememberList, ToolList } from './Guide';
+import { PrivacyCard, RememberList, ToolList } from './Guide';
 import { GUIDE } from '../data/guide';
 
 const AD_LABEL = {
@@ -276,6 +276,9 @@ export default function Dashboard({ onNavigate }) {
           <RememberList items={GUIDE.remember} onColor />
         </Tile>
       </Card>
+
+      {/* Verilerin nerede durduğu */}
+      <PrivacyCard />
     </div>
   );
 }

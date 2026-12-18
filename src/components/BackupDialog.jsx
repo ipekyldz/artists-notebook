@@ -62,7 +62,7 @@ export default function BackupDialog({ open, onClose }) {
     <Modal open={open} onClose={close} title="Yedekle ve dışa aktar">
       <div className="space-y-6">
         <p className="text-sm leading-relaxed text-ink-soft">
-          Tüm verilerin yalnızca bu tarayıcıda saklanıyor ({current.pages} sabah yazısı, {current.dates} randevu, {current.checkins}{' '}
+          Tüm verilerin yalnızca bu cihazda, bu tarayıcıda saklanıyor; hiçbir sunucuya gönderilmiyor ({current.pages} sabah yazısı, {current.dates} randevu, {current.checkins}{' '}
           değerlendirme · {(bytes / 1024).toFixed(1).replace('.', ',')} KB). Tarayıcı verilerini temizlersen kaybolmaması için düzenli yedek al.
         </p>
 
@@ -75,7 +75,10 @@ export default function BackupDialog({ open, onClose }) {
               <FileDown size={16} /> Markdown defter
             </Button>
           </div>
-          <p className="mt-2 text-xs text-muted">JSON geri yüklemek içindir; Markdown ise okunabilir, yazdırılabilir bir defter dökümüdür.</p>
+          <p className="mt-2 text-xs text-muted">
+            JSON geri yüklemek içindir; Markdown ise okunabilir, yazdırılabilir bir defter dökümüdür. İkisi de düz metindir, yazdıkların
+            içinde açıkça durur; onları güvendiğin bir yerde sakla.
+          </p>
         </Section>
 
         <Section title="İçe aktar">

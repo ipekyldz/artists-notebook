@@ -53,6 +53,40 @@ export function NoEraseToggle({ on, onToggle, size = 'sm' }) {
   );
 }
 
+/** Yazı alanının üstünde duran, açıkça görünen "Geri dönme yok" anahtarı. */
+export function NoEraseCard({ on, onToggle }) {
+  return (
+    <div
+      className="grain flex items-center gap-4 rounded-[1.4rem] border-2 border-edge p-4 shadow-pop transition-colors duration-300 sm:p-5"
+      style={{ backgroundColor: on ? C.sun : 'var(--surface)', color: on ? C.night : undefined }}
+    >
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-edge bg-surface text-ink">
+        {on ? <Lock size={20} strokeWidth={2.6} /> : <LockOpen size={20} strokeWidth={2.4} />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-xl leading-tight">Geri dönme yok {on ? '· açık' : ''}</p>
+        <p className={`mt-0.5 text-sm leading-relaxed ${on ? 'font-medium' : 'text-ink-soft'}`}>
+          {on
+            ? 'Silme tuşu, kesme ve geri alma kapalı. Yazım hatalarını düzeltme, içindeki eleştirmeni dinleme; sadece ileri yaz.'
+            : 'Açarsan silme tuşu çalışmaz: yazdığını düzeltemezsin, yalnızca ileri yazarsın. Eleştirmenini susturmanın en kolay yolu.'}
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Geri dönme yok: silmeyi kapat"
+        onClick={onToggle}
+        className={`relative h-9 w-16 shrink-0 rounded-full border-2 border-edge transition-colors duration-200 ${on ? 'bg-night' : 'bg-cream'}`}
+      >
+        <span
+          className={`absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border-2 border-edge shadow-pop-sm transition-all duration-200 ${on ? 'left-[calc(100%-1.75rem)] bg-sun' : 'left-1 bg-surface'}`}
+        />
+      </button>
+    </div>
+  );
+}
+
 export function PaperEditor({ value, onChange, large = false, autoFocus = false, color, noErase = false }) {
   const strip = color?.hex || C.pink;
   return (

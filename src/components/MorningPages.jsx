@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Archive, CalendarDays, ChevronLeft, ChevronRight, FileDown, FileText, Heart, Maximize2, PenLine, Shuffle } from 'lucide-react';
+import { Archive, CalendarDays, ChevronLeft, ChevronRight, FileDown, FileText, Heart, Lock, Maximize2, PenLine, Shuffle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { GUIDE } from '../data/guide';
 import { getWeek } from '../data/weeks';
@@ -9,7 +9,8 @@ import { wordCount } from '../lib/text';
 import { Button, ColorPicker, PageHeader } from './ui';
 import { Mug } from './Deco';
 import { C, moodColor } from '../lib/palette';
-import { FocusMode, NoEraseToggle, PaperEditor, WordProgress } from './PaperEditor';
+import { FocusMode, NoEraseCard, PaperEditor, WordProgress } from './PaperEditor';
+import { PRIVACY } from '../data/privacy';
 import Affirmations from './Affirmations';
 import PageArchive from './PageArchive';
 
@@ -113,7 +114,6 @@ export default function MorningPages() {
                     aria-label="Tarih seç"
                   />
                 </label>
-                <NoEraseToggle on={noErase} onToggle={toggleNoErase} />
                 <Button variant="ink" size="sm" onClick={() => setFocus(true)}>
                   <Maximize2 size={15} /> Odak modu
                 </Button>
@@ -129,12 +129,18 @@ export default function MorningPages() {
               <ColorPicker value={page?.color || null} onChange={(c) => setPageColor(dateKey, c)} label="Günün rengi" size="sm" />
             </div>
 
+            <NoEraseCard on={noErase} onToggle={toggleNoErase} />
+
             <PaperEditor value={text} onChange={onChange} color={color} noErase={noErase} />
-            {noErase && (
-              <p className="text-sm text-ink-soft">
-                <span className="font-bold">Geri dönme yok:</span> silmek, kesmek ve geri almak kapalı. Yazım hatalarını düzeltme, içindeki eleştirmeni dinleme; sadece ileri yaz.
-              </p>
-            )}
+            <p className="flex items-start gap-2 text-sm text-ink-soft">
+              <Lock size={15} strokeWidth={2.4} className="mt-0.5 shrink-0" />
+              <span>
+                {PRIVACY.short}{' '}
+                <a href="#/yolculuk/gizlilik" className="font-bold underline decoration-2 underline-offset-2">
+                  Gizlilik hakkında
+                </a>
+              </span>
+            </p>
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

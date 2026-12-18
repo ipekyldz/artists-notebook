@@ -1,5 +1,8 @@
+import { Lock, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { PRIVACY } from '../data/privacy';
 import { bright, C } from '../lib/palette';
 import { Star } from './Deco';
+import { Card } from './ui';
 
 /** Defterin araçlarını tanıtan renkli kartlar. */
 export function ToolList({ tools }) {
@@ -36,5 +39,52 @@ export function RememberList({ items, title = 'Akılda tut', onColor = false }) 
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Verilerin nerede durduğunu anlatan gizlilik kartı. */
+export function PrivacyCard() {
+  return (
+    <Card className="relative scroll-mt-24 overflow-hidden p-5 sm:p-8" id="gizlilik">
+      <div className="flex items-center gap-4">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-edge bg-lime text-night shadow-pop-sm sm:h-16 sm:w-16">
+          <Lock size={26} strokeWidth={2.6} />
+        </span>
+        <div>
+          <p className="-rotate-2 font-hand text-2xl font-bold leading-none text-clay">Gizlilik</p>
+          <h2 className="poster-shadow mt-1 font-display text-3xl sm:text-4xl" style={{ '--ps': C.lime }}>
+            {PRIVACY.title}
+          </h2>
+        </div>
+      </div>
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border-2 border-edge bg-surface p-4 shadow-pop-sm sm:p-5">
+          <h3 className="flex items-center gap-2 font-display text-lg">
+            <ShieldCheck size={20} strokeWidth={2.4} className="text-sage-deep" /> Nerede saklanıyor?
+          </h3>
+          <ul className="mt-3 space-y-2.5">
+            {PRIVACY.points.map((t) => (
+              <li key={t} className="flex gap-3 leading-relaxed text-ink">
+                <Star color={C.lime} className="mt-0.5 h-5 w-5 shrink-0" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-2xl border-2 border-edge bg-surface p-4 shadow-pop-sm sm:p-5">
+          <h3 className="flex items-center gap-2 font-display text-lg">
+            <TriangleAlert size={20} strokeWidth={2.4} className="text-clay" /> Bilmen gerekenler
+          </h3>
+          <ul className="mt-3 space-y-2.5">
+            {PRIVACY.cautions.map((t) => (
+              <li key={t} className="flex gap-3 leading-relaxed text-ink">
+                <Star color={C.sun} className="mt-0.5 h-5 w-5 shrink-0" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Card>
   );
 }
