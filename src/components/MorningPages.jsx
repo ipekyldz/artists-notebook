@@ -13,6 +13,7 @@ import { FocusMode, NoEraseCard, PaperEditor, WordProgress } from './PaperEditor
 import { PRIVACY } from '../data/privacy';
 import Affirmations from './Affirmations';
 import PageArchive from './PageArchive';
+import MorningReminder from './MorningReminder';
 
 export default function MorningPages() {
   const { data, updatePage, deletePage, setPageColor, updateSettings } = useApp();
@@ -181,6 +182,8 @@ export default function MorningPages() {
               <p className="mt-2 font-display text-xl leading-snug">{reminders[tip % reminders.length]}</p>
               <p className="mt-3 text-xs font-medium opacity-80">Kötü yazmak serbest. Sıkıcı, dağınık, tekrar eden cümleler tam olarak olması gerekenler.</p>
             </div>
+
+            <MorningReminder />
           </aside>
         </div>
       )}

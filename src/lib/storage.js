@@ -26,6 +26,7 @@ export function createDefaultData() {
       noErase: false, // "geri dönme yok": Sabah Yazısı'nda silme kapalı
       name: '', // yolculuk resminin imzası
       paintingVariant: 0, // "başka bir kompozisyon" ile değişen resim varyasyonu
+      reminderTime: '07:30', // takvime eklenen sabah hatırlatmasının saati
     },
     pages: {}, // { 'YYYY-AA-GG': { text, week, color, createdAt, updatedAt } }
     artistDates: {}, // { [hafta]: { title, date, place, budget, notes, done, mood, reflection } }
@@ -75,6 +76,7 @@ export function normalizeData(raw) {
       noErase: settings.noErase === true,
       name: str(settings.name).slice(0, 40),
       paintingVariant: Number.isInteger(settings.paintingVariant) ? settings.paintingVariant : 0,
+      reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings.reminderTime)) ? settings.reminderTime : '07:30',
     },
     pages,
     artistDates: byWeek(raw.artistDates, (v) => ({ ...v })),
