@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Görsel dil: risograf posterleri. Doygun renk blokları, kalın yuvarlak başlıklar,
+  koyu konturlar, sert gölgeler ve grenli sprey dokusu.
+  Tema renkleri CSS değişkenlerinden gelir; poster paleti iki temada da aynıdır.
+*/
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sheet: var(--sheet);
+  --color-cream: var(--cream);
+  --color-beige: var(--beige);
+  --color-sand: var(--sand);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-sage-deep: var(--sage-deep);
+  --color-on-clay: var(--on-clay);
+
+  /* Poster paleti */
+  --color-pink: #ff5ea8;
+  --color-bubble: #ffb8d9;
+  --color-red: #f2272e;
+  --color-cherry: #c8141b;
+  --color-cobalt: #2f5bea;
+  --color-grape: #6a3fd0;
+  --color-sun: #ffc629;
+  --color-lemon: #fff27a;
+  --color-green: #17a057;
+  --color-forest: #0f5b3a;
+  --color-sky: #7cc8ff;
+  --color-lilac: #c9a6ff;
+  --color-lime: #c4ee5a;
+  --color-tangerine: #ff7a1a;
+  --color-magenta: #d6247a;
+  --color-cream-ink: #fff6dc;
+  --color-night: #1b1530;
+
+  --font-display: "Baloo 2 Variable", "Arial Rounded MT Bold", ui-rounded, sans-serif;
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Lora Variable", "Iowan Old Style", Georgia, serif;
+  --font-hand: "Caveat Variable", "Bradley Hand", cursive;
+
+  --shadow-pop-sm: 2px 2px 0 var(--edge);
+  --shadow-pop: 4px 4px 0 var(--edge);
+  --shadow-pop-lg: 7px 7px 0 var(--edge);
+  --shadow-paper: 4px 4px 0 var(--edge);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f3f6c4;       /* soluk limon */
+  --surface: #fffdf4;
+  --sheet: #fffef8;
+  --cream: #fbf1d2;
+  --beige: #ebe5c2;
+  --sand: #c9c19a;
+  --line: rgb(27 21 48 / 0.14);
+  --edge: #1b1530;        /* kontur ve sert gölge */
+  --ink: #1b1530;
+  --ink-soft: #3b3352;
+  --muted: #6c6484;
+  --clay: #cf1468;        /* okunur pembe vurgu */
+  --clay-soft: #ffd6e8;
+  --sage: #17a057;
+  --sage-soft: #d3f2dc;
+  --sage-deep: #0d7a40;
+  --on-clay: #fffdf4;
+  --rule: rgb(47 91 234 / 0.2);
+  --margin-rule: rgb(242 39 46 / 0.55);
+  --grain-blend: multiply;
+  --grain-opacity: 0.32;
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: #1e1836;
+  --surface: #2b2347;
+  --sheet: #251e3e;
+  --cream: #2e2648;
+  --beige: #3a3157;
+  --sand: #5b5180;
+  --line: rgb(255 246 220 / 0.14);
+  --edge: #07050f;
+  --ink: #fff6dc;
+  --ink-soft: #e2d9c2;
+  --muted: #aaa1c4;
+  --clay: #ff7eb6;
+  --clay-soft: #4a2140;
+  --sage: #3fcf7e;
+  --sage-soft: #18382a;
+  --sage-deep: #6be39d;
+  --on-clay: #1b1530;
+  --rule: rgb(124 200 255 / 0.12);
+  --margin-rule: rgb(255 94 168 / 0.4);
+  --grain-blend: overlay;
+  --grain-opacity: 0.4;
+}
+
+/* Karanlıkta kartlar zeminden kopsun diye konturlar hafif açılır */
+.dark .border-edge {
+  border-color: #07050f;
+  outline: 1px solid rgb(255 246 220 / 0.12);
+  outline-offset: -1px;
+}
+
+html {
+  background-color: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+::selection {
+  background: var(--color-lemon);
+  color: var(--color-night);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
+/* Risograf grenı: renk bloklarının üstüne serpilen nokta dokusu */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: var(--grain-blend);
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Hava fırçası gölgelendirmesi: üstte ışık, köşede koyulaşma */
+.spray {
+  background-image:
+    radial-gradient(120% 90% at 12% 0%, rgb(255 255 255 / 0.26), transparent 55%),
+    radial-gradient(80% 80% at 100% 100%, rgb(27 21 48 / 0.22), transparent 62%);
+}
+
+/* Kalın, yuvarlak poster başlıkları */
+.font-display {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Poster başlıklarındaki kaydırılmış gölge */
+.poster-shadow {
+  text-shadow: 0.06em 0.06em 0 var(--ps, var(--color-pink));
+}
+
+/* Basılabilir, sert gölgeli öğeler */
+.pop {
+  --pop: 4px;
+  box-shadow: var(--pop) var(--pop) 0 var(--edge);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.pop-sm { --pop: 3px; }
+@media (hover: hover) {
+  .pop:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--pop) + 2px) calc(var(--pop) + 2px) 0 var(--edge);
+  }
+}
+.pop:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--edge);
+}
+
+/* İlerleme çubuğu şeritleri */
+.stripes {
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.28) 0 6px, transparent 6px 12px);
+}
+
+/* Çizgili defter sayfası: mavi satırlar, kırmızı kenar boşluğu */
+.lined-paper {
+  --lh: 2rem;
+  --mx: 2.25rem;
+  line-height: var(--lh);
+  padding-top: var(--lh);
+  padding-left: calc(var(--mx) + 1rem);
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(to right, transparent var(--mx), var(--margin-rule) var(--mx), var(--margin-rule) calc(var(--mx) + 2px), transparent calc(var(--mx) + 2px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px), var(--rule) var(--lh));
+}
+@media (min-width: 640px) {
+  .lined-paper { --mx: 3.5rem; }
+}
+.lined-paper.lined-large { --lh: 2.35rem; }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sand) transparent;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise { animation: rise 0.45s cubic-bezier(.2,.7,.2,1) both; }
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade { animation: fade 0.35s ease both; }
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+.animate-wobble { animation: wobble 4s ease-in-out infinite; }
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow { animation: spin-slow 40s linear infinite; }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.animate-bob { animation: bob 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-fade, .animate-wobble, .animate-spin-slow, .animate-bob { animation: none; }
+  * { transition-duration: 0s !important; }
+}
