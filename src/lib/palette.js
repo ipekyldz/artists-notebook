@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 // Poster paleti: her haftanın kendi renk bloğu var.
 // bg: zemin, fg: üstündeki yazı, accent: vurgu (başlık gölgesi, düğme, süs).
 
@@ -52,22 +53,30 @@ export const bright = (i) => BRIGHTS[i % BRIGHTS.length];
  * Kişisel renkler: kullanıcı her sabah yazısına bunlardan birini seçer.
  * Her rengin bir duygu adı var; yolculuk posteri bu seçimlerden oluşur.
  */
+const mood = (id, name, hex) => ({
+  id,
+  hex,
+  get name() {
+    return t(name);
+  },
+});
+
 export const MOOD_COLORS = [
-  { id: 'gunes', name: 'Neşeli', hex: C.sun },
-  { id: 'limon', name: 'Umutlu', hex: C.lemon },
-  { id: 'turuncu', name: 'Enerjik', hex: C.tangerine },
-  { id: 'kirmizi', name: 'Ateşli', hex: C.red },
-  { id: 'pembe', name: 'Coşkulu', hex: C.pink },
-  { id: 'seker', name: 'Şefkatli', hex: C.bubble },
-  { id: 'magenta', name: 'Cesur', hex: C.magenta },
-  { id: 'lila', name: 'Hayalci', hex: C.lilac },
-  { id: 'mor', name: 'Düşünceli', hex: C.grape },
-  { id: 'kobalt', name: 'Kararlı', hex: C.cobalt },
-  { id: 'gok', name: 'Huzurlu', hex: C.sky },
-  { id: 'lime', name: 'Meraklı', hex: C.lime },
-  { id: 'yesil', name: 'Dengeli', hex: C.green },
-  { id: 'orman', name: 'Derin', hex: C.forest },
-  { id: 'gece', name: 'Ağır', hex: C.night },
+  mood('gunes', 'Neşeli', C.sun),
+  mood('limon', 'Umutlu', C.lemon),
+  mood('turuncu', 'Enerjik', C.tangerine),
+  mood('kirmizi', 'Ateşli', C.red),
+  mood('pembe', 'Coşkulu', C.pink),
+  mood('seker', 'Şefkatli', C.bubble),
+  mood('magenta', 'Cesur', C.magenta),
+  mood('lila', 'Hayalci', C.lilac),
+  mood('mor', 'Düşünceli', C.grape),
+  mood('kobalt', 'Kararlı', C.cobalt),
+  mood('gok', 'Huzurlu', C.sky),
+  mood('lime', 'Meraklı', C.lime),
+  mood('yesil', 'Dengeli', C.green),
+  mood('orman', 'Derin', C.forest),
+  mood('gece', 'Ağır', C.night),
 ];
 
 const MOOD_BY_ID = Object.fromEntries(MOOD_COLORS.map((m) => [m.id, m]));

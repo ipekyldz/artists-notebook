@@ -1,6 +1,7 @@
 import { CalendarHeart, Check, ClipboardCheck, MapPin, PenLine } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { WEEKS } from '../data/weeks';
+import { t } from '../i18n';
 import { bright, C, weekColor } from '../lib/palette';
 import { RememberList } from './Guide';
 import { Pencil, Sparkle, Star } from './Deco';
@@ -21,37 +22,37 @@ export default function WeekDetail({ n, onNavigate }) {
           <div className="flex items-center gap-3">
             <WeekBadge n={n} size="lg" className="shadow-pop-sm" />
             <div>
-              <p className="-rotate-1 font-hand text-2xl font-bold leading-none text-clay">{n}. Hafta · {w.theme}</p>
+              <p className="-rotate-1 font-hand text-2xl font-bold leading-none text-clay">{t('{n}. Hafta', { n })} · {w.theme}</p>
               <h3 className="mt-1 font-display text-2xl leading-tight sm:text-3xl">{w.title}</h3>
             </div>
           </div>
           <p className="mt-4 leading-relaxed text-ink-soft">{w.summary}</p>
 
           <div className="mt-6">
-            <RememberList items={w.notes} title="Bu hafta akılda tut" />
+            <RememberList items={w.notes} title={t('Bu hafta akılda tut')} />
           </div>
 
           <Tile as="figure" color={c.bg} fg={c.fg} className="mt-7 -rotate-1 px-6 py-5 shadow-pop">
             <Sparkle color={c.accent} className="absolute -right-3 -top-4 h-11 w-11" />
-            <figcaption className="relative text-[11px] font-extrabold uppercase tracking-[0.14em] opacity-85">Haftanın olumlaması</figcaption>
+            <figcaption className="relative text-[11px] font-extrabold uppercase tracking-[0.14em] opacity-85">{t('Haftanın olumlaması')}</figcaption>
             <blockquote className="relative mt-1 font-hand text-[1.9rem] font-bold leading-snug">“{w.affirmation}”</blockquote>
           </Tile>
 
           <div className="mt-7 flex flex-wrap gap-2.5">
             {isCurrent ? (
               <span className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-edge bg-lemon px-4 text-sm font-bold text-night">
-                <MapPin size={16} strokeWidth={2.4} /> Şu an bu haftadasın
+                <MapPin size={16} strokeWidth={2.4} /> {t('Şu an bu haftadasın')}
               </span>
             ) : (
               <Button variant="primary" onClick={() => setCurrentWeek(n)}>
-                <MapPin size={16} strokeWidth={2.4} /> Bu haftadayım
+                <MapPin size={16} strokeWidth={2.4} /> {t('Bu haftadayım')}
               </Button>
             )}
             <Button onClick={() => onNavigate('bulusma', n)}>
-              <CalendarHeart size={16} strokeWidth={2.4} /> Randevu
+              <CalendarHeart size={16} strokeWidth={2.4} /> {t('Randevu')}
             </Button>
             <Button onClick={() => onNavigate('degerlendirme', n)}>
-              <ClipboardCheck size={16} strokeWidth={2.4} /> Değerlendirme
+              <ClipboardCheck size={16} strokeWidth={2.4} /> {t('Değerlendirme')}
             </Button>
           </div>
         </div>
@@ -59,16 +60,16 @@ export default function WeekDetail({ n, onNavigate }) {
         <div className="relative self-start rounded-[1.4rem] border-2 border-edge bg-cream p-5 shadow-pop sm:p-6">
           <Star color={C.sun} className="animate-wobble absolute -right-4 -top-5 h-12 w-12" />
           <div className="flex items-center justify-between gap-3">
-            <h4 className="font-display text-2xl">Haftanın görevleri</h4>
+            <h4 className="font-display text-2xl">{t('Haftanın görevleri')}</h4>
             <span className="rounded-full border-2 border-edge bg-surface px-2.5 py-0.5 text-sm font-bold">
               {doneCount} / {w.tasks.length}
             </span>
           </div>
-          <ProgressBar value={doneCount} max={w.tasks.length} color={c.bg} className="mt-3" label="Görev ilerlemesi" />
-          <p className="mt-3 text-sm text-ink-soft">Hepsini yapmak zorunda değilsin; sana seslenenleri seç.</p>
+          <ProgressBar value={doneCount} max={w.tasks.length} color={c.bg} className="mt-3" label={t('Görev ilerlemesi')} />
+          <p className="mt-3 text-sm text-ink-soft">{t('Hepsini yapmak zorunda değilsin; sana seslenenleri seç.')}</p>
           <ul className="mt-4 space-y-1.5">
-            {w.tasks.map((t, i) => (
-              <li key={t}>
+            {w.tasks.map((task, i) => (
+              <li key={task}>
                 <button
                   type="button"
                   onClick={() => toggleTask(n, i)}
@@ -83,7 +84,7 @@ export default function WeekDetail({ n, onNavigate }) {
                   >
                     {done[i] && <Check size={15} strokeWidth={3.5} />}
                   </span>
-                  <span className={`text-[0.95rem] leading-relaxed ${done[i] ? 'text-muted line-through decoration-2' : 'text-ink'}`}>{t}</span>
+                  <span className={`text-[0.95rem] leading-relaxed ${done[i] ? 'text-muted line-through decoration-2' : 'text-ink'}`}>{task}</span>
                 </button>
               </li>
             ))}
@@ -95,9 +96,9 @@ export default function WeekDetail({ n, onNavigate }) {
         <div className="flex items-center gap-3">
           <Pencil className="h-14 w-14 shrink-0" />
           <div>
-            <p className="-rotate-1 font-hand text-2xl font-bold leading-none text-clay">Takıldığın sabahlar için</p>
+            <p className="-rotate-1 font-hand text-2xl font-bold leading-none text-clay">{t('Takıldığın sabahlar için')}</p>
             <h4 id={`prompts-${n}`} className="poster-shadow mt-1 font-display text-3xl" style={{ '--ps': c.bg }}>
-              Haftanın soruları
+              {t('Haftanın soruları')}
             </h4>
           </div>
         </div>
@@ -116,7 +117,7 @@ export default function WeekDetail({ n, onNavigate }) {
         </ol>
         <p className="mt-5 flex items-start gap-2 text-sm leading-relaxed text-muted">
           <PenLine size={15} className="mt-0.5 shrink-0" />
-          Ne yazacağını bilemediğin bir sabah bu sorulardan biriyle başla; sonra kalemin istediği yere gitmesine izin ver.
+          {t('Ne yazacağını bilemediğin bir sabah bu sorulardan biriyle başla; sonra kalemin istediği yere gitmesine izin ver.')}
         </p>
       </section>
     </div>

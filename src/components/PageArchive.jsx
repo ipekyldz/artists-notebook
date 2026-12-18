@@ -5,6 +5,7 @@ import { allPagesMarkdown, allPagesText, download, pageToMarkdown, pageToText } 
 import { DAILY_GOAL, formatNumber, wordCount } from '../lib/text';
 import { Button, Card, ConfirmButton, inputClass } from './ui';
 import { C, moodColor, weekColor } from '../lib/palette';
+import { locale, t } from '../i18n';
 
 function heatClass(words) {
   if (!words) return 'bg-beige';
@@ -30,20 +31,20 @@ function WritingCalendar({ pages, onOpen }) {
             <button
               key={k}
               onClick={() => onOpen(k)}
-              title={`${formatShort(k)} · ${w ? `${formatNumber(w)} kelime${mood ? ` · ${mood.name}` : ''}` : 'yazılmadı'}`}
+              title={`${formatShort(k)} · ${w ? `${t('{n} kelime', { n: formatNumber(w) })}${mood ? ` · ${mood.name}` : ''}` : t('yazılmadı')}`}
               style={mood ? { backgroundColor: mood.hex } : undefined}
-              aria-label={`${formatLong(k)}: ${w} kelime`}
+              aria-label={`${formatLong(k)}: ${t('{n} kelime', { n: w })}`}
               className={`h-4 w-4 rounded-[5px] border-[1.5px] border-edge/30 transition hover:scale-125 hover:border-edge ${heatClass(w)} ${k === today ? 'ring-2 ring-cobalt ring-offset-1 ring-offset-surface' : ''}`}
             />
           );
         })}
       </div>
       <div className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-        <span>Az</span>
+        <span>{t('Az')}</span>
         {[0, 100, 400, 800].map((w) => (
           <span key={w} className={`h-3.5 w-3.5 rounded-[4px] border-[1.5px] border-edge/30 ${heatClass(w)}`} />
         ))}
-        <span>750+ kelime</span>
+        <span>{t('750+ kelime')}</span>
       </div>
     </div>
   );
@@ -55,10 +56,10 @@ export default function PageArchive({ pages, onOpen, onDelete }) {
   const [reveal, setReveal] = useState(false);
 
   const entries = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase('tr-TR');
+    const q = query.trim().toLocaleLowerCase(locale());
     return Object.entries(pages)
       .filter(([, p]) => wordCount(p.text) > 0)
-      .filter(([k, p]) => !q || p.text.toLocaleLowerCase('tr-TR').includes(q) || formatLong(k).includes(q))
+      .filter(([k, p]) => !q || p.text.toLocaleLowerCase(locale()).includes(q) || formatLong(k).toLocaleLowerCase(locale()).includes(q))
       .sort(([a], [b]) => b.localeCompare(a));
   }, [pages, query]);
 
@@ -70,18 +71,18 @@ export default function PageArchive({ pages, onOpen, onDelete }) {
       <Card className="p-5 sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h2 className="poster-shadow font-display text-3xl" style={{ '--ps': C.bubble }}>Yazma takvimi</h2>
-            <p className="mt-1 text-sm text-muted">Son 12 hafta. Bir güne tıklayarak o günün yazısını açabilirsin.</p>
+            <h2 className="poster-shadow font-display text-3xl" style={{ '--ps': C.bubble }}>{t('Yazma takvimi')}</h2>
+            <p className="mt-1 text-sm text-muted">{t('Son 12 hafta. Bir güne tıklayarak o günün yazısını açabilirsin.')}</p>
             <div className="mt-4">
               <WritingCalendar pages={pages} onOpen={onOpen} />
             </div>
           </div>
           <div className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
-            <Button onClick={() => download(`sabah-yazilari-arsiv-${stamp}.md`, allPagesMarkdown(pages), 'text/markdown')} disabled={!total}>
-              <FileDown size={16} /> Tümünü .md indir
+            <Button onClick={() => download(`${t('sabah-yazilari-arsiv')}-${stamp}.md`, allPagesMarkdown(pages), 'text/markdown')} disabled={!total}>
+              <FileDown size={16} /> {t('Tümünü .md indir')}
             </Button>
-            <Button onClick={() => download(`sabah-yazilari-arsiv-${stamp}.txt`, allPagesText(pages))} disabled={!total}>
-              <FileText size={16} /> Tümünü .txt indir
+            <Button onClick={() => download(`${t('sabah-yazilari-arsiv')}-${stamp}.txt`, allPagesText(pages))} disabled={!total}>
+              <FileText size={16} /> {t('Tümünü .txt indir')}
             </Button>
           </div>
         </div>
@@ -94,26 +95,27 @@ export default function PageArchive({ pages, onOpen, onDelete }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Yazılarında ara…"
+            placeholder={t('Yazılarında ara…')}
             className={`${inputClass} pl-10`}
-            aria-label="Yazılarında ara"
+            aria-label={t('Yazılarında ara')}
           />
         </div>
         <Button variant="ghost" onClick={() => setReveal((r) => !r)} aria-pressed={reveal}>
           {reveal ? <EyeOff size={16} /> : <Eye size={16} />}
-          {reveal ? 'Önizlemeleri gizle' : 'Önizlemeleri göster'}
+          {reveal ? t('Önizlemeleri gizle') : t('Önizlemeleri göster')}
         </Button>
       </div>
 
       <p className="grain rounded-2xl border-2 border-edge px-4 py-3 text-sm font-medium leading-relaxed text-night shadow-pop-sm" style={{ backgroundColor: C.lemon }}>
-        Sabah yazıları okunmak için değil, boşaltmak için. Önizlemeler bu yüzden bulanık; istediğinde açabilirsin. Arada bir geri dönüp
-        okumak, yazılarında tekrar eden temaları ve isteklerini görmeni sağlar.
+        {t(
+          'Sabah yazıları okunmak için değil, boşaltmak için. Önizlemeler bu yüzden bulanık; istediğinde açabilirsin. Arada bir geri dönüp okumak, yazılarında tekrar eden temaları ve isteklerini görmeni sağlar.',
+        )}
       </p>
 
       {entries.length === 0 ? (
         <Card className="p-10 text-center">
-          <p className="font-hand text-4xl font-bold text-clay">{total ? 'Eşleşen yazı yok' : 'Arşivin henüz boş'}</p>
-          <p className="mt-2 text-muted">{total ? 'Farklı bir kelime dene.' : 'İlk Sabah Yazını yazdığında burada görünecek.'}</p>
+          <p className="font-hand text-4xl font-bold text-clay">{total ? t('Eşleşen yazı yok') : t('Arşivin henüz boş')}</p>
+          <p className="mt-2 text-muted">{total ? t('Farklı bir kelime dene.') : t('İlk Sabah Yazını yazdığında burada görünecek.')}</p>
         </Card>
       ) : (
         <ul className="grid gap-3">
@@ -126,8 +128,8 @@ export default function PageArchive({ pages, onOpen, onDelete }) {
                     <button onClick={() => onOpen(k)} className="min-w-0 flex-1 text-left">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <h3 className="font-display text-xl capitalize group-hover:text-clay">{formatLong(k)}</h3>
-                        <span className="rounded-full border-2 border-edge px-2.5 py-0.5 text-xs font-bold" style={{ backgroundColor: weekColor(p.week).bg, color: weekColor(p.week).fg }}>{p.week}. hafta</span>
-                        {words >= DAILY_GOAL && <span className="rounded-full border-2 border-edge bg-lime px-2.5 py-0.5 text-xs font-bold text-night">Hedef ✓</span>}
+                        <span className="rounded-full border-2 border-edge px-2.5 py-0.5 text-xs font-bold" style={{ backgroundColor: weekColor(p.week).bg, color: weekColor(p.week).fg }}>{t('{n}. hafta', { n: p.week })}</span>
+                        {words >= DAILY_GOAL && <span className="rounded-full border-2 border-edge bg-lime px-2.5 py-0.5 text-xs font-bold text-night">{t('Hedef ✓')}</span>}
                         {moodColor(p.color) && (
                           <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft">
                             <span className="h-4 w-4 rounded-full border-2 border-edge" style={{ backgroundColor: moodColor(p.color).hex }} />
@@ -136,20 +138,20 @@ export default function PageArchive({ pages, onOpen, onDelete }) {
                         )}
                       </div>
                       <p className="mt-1 text-sm text-muted">
-                        {formatNumber(words)} kelime
+                        {t('{n} kelime', { n: formatNumber(words) })}
                       </p>
                       <p className={`mt-2 line-clamp-2 font-serif text-ink-soft transition ${reveal ? '' : 'select-none blur-[5px]'}`}>
                         {p.text.slice(0, 280)}
                       </p>
                     </button>
                     <div className="flex shrink-0 gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => download(`sabah-yazisi-${k}.md`, pageToMarkdown(k, p), 'text/markdown')} title="Markdown olarak indir">
+                      <Button variant="ghost" size="sm" onClick={() => download(`${t('sabah-yazisi')}-${k}.md`, pageToMarkdown(k, p), 'text/markdown')} title={t('Markdown olarak indir')}>
                         .md
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => download(`sabah-yazisi-${k}.txt`, pageToText(k, p))} title="Metin olarak indir">
+                      <Button variant="ghost" size="sm" onClick={() => download(`${t('sabah-yazisi')}-${k}.txt`, pageToText(k, p))} title={t('Metin olarak indir')}>
                         .txt
                       </Button>
-                      <ConfirmButton variant="ghost" size="sm" onConfirm={() => onDelete(k)} confirmLabel="Sil?" aria-label="Yazıyı sil" title="Sil">
+                      <ConfirmButton variant="ghost" size="sm" onConfirm={() => onDelete(k)} confirmLabel={t('Sil?')} aria-label={t('Yazıyı sil')} title={t('Sil')}>
                         <Trash2 size={15} />
                       </ConfirmButton>
                     </div>

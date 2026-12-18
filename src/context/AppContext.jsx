@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createDefaultData, loadData, normalizeData, saveData } from '../lib/storage';
 import { todayKey } from '../lib/dates';
+import { setLang } from '../i18n';
 
 const AppContext = createContext(null);
 
@@ -9,6 +10,8 @@ const now = () => new Date().toISOString();
 
 export function AppProvider({ children }) {
   const [data, setData] = useState(loadData);
+  // Dil, çocuklar çizilmeden önce ayarlanır; t() ve tarih biçimleri bunu okur
+  setLang(data.settings.lang);
   const [saveState, setSaveState] = useState({ status: 'saved', at: null });
   const dataRef = useRef(data);
   const isFirst = useRef(true);
@@ -166,6 +169,6 @@ export function AppProvider({ children }) {
 
 export function useApp() {
   const ctx = useContext(AppContext);
-  if (!ctx) throw new Error('useApp, AppProvider içinde kullanılmalı');
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
   return ctx;
 }

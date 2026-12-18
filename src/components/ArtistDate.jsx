@@ -7,7 +7,9 @@ import { formatMedium } from '../lib/dates';
 import { AutoTextarea, Button, Card, Chip, ConfirmButton, Field, PageHeader, Tile, WeekBadge, WeekSwitcher, inputClass } from './ui';
 import { Burst, Sparkle, Star, Ticket } from './Deco';
 import { bright, C } from '../lib/palette';
+import { t } from '../i18n';
 
+// Kayıtta Türkçe anahtar saklanır (dil değişince seçim kaybolmasın), ekranda t() ile gösterilir
 const MOODS = ['Huzurlu', 'Neşeli', 'Meraklı', 'İlham dolu', 'Çocuksu', 'Tuhaf', 'Dirençli', 'Yorgun'];
 
 function pickIdea(filter, exclude) {
@@ -25,12 +27,12 @@ function Inspiration({ onPick }) {
       <Burst color={C.sun} points={12} className="animate-spin-slow pointer-events-none absolute -right-8 -top-8 h-32 w-32" />
       <Star color={C.pink} className="animate-wobble pointer-events-none absolute right-20 top-4 h-9 w-9" />
       <div className="relative">
-        <p className="-rotate-2 font-hand text-3xl font-bold leading-none" style={{ color: C.sun }}>Kararsız mısın?</p>
-        <h2 className="mt-1 font-display text-4xl">Fikir havuzu</h2>
-        <p className="mt-1 max-w-[16rem] text-sm font-medium opacity-85">{IDEAS.length} randevu fikri arasından rastgele bir öneri al.</p>
+        <p className="-rotate-2 font-hand text-3xl font-bold leading-none" style={{ color: C.sun }}>{t('Kararsız mısın?')}</p>
+        <h2 className="mt-1 font-display text-4xl">{t('Fikir havuzu')}</h2>
+        <p className="mt-1 max-w-[16rem] text-sm font-medium opacity-85">{t('{n} randevu fikri arasından rastgele bir öneri al.', { n: IDEAS.length })}</p>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <Chip active={filter === 'hepsi'} onClick={() => setFilter('hepsi')}>Hepsi</Chip>
+          <Chip active={filter === 'hepsi'} onClick={() => setFilter('hepsi')}>{t('Hepsi')}</Chip>
           {Object.entries(BUDGETS).map(([id, label]) => (
             <Chip key={id} active={filter === id} onClick={() => setFilter(id)}>
               {label}
@@ -39,7 +41,7 @@ function Inspiration({ onPick }) {
         </div>
 
         <Button variant="sun" size="lg" className="mt-5 w-full" onClick={() => setIdea((cur) => pickIdea(filter, cur?.title))}>
-          {idea ? <Shuffle size={18} /> : <Sparkles size={18} />} {idea ? 'Başka bir fikir' : 'İlham Ver'}
+          {idea ? <Shuffle size={18} /> : <Sparkles size={18} />} {idea ? t('Başka bir fikir') : t('İlham Ver')}
         </Button>
 
         {idea && (
@@ -55,7 +57,7 @@ function Inspiration({ onPick }) {
               </span>
             </div>
             <Button variant="sage" size="sm" className="mt-4" onClick={() => onPick(idea)}>
-              <Check size={15} /> Bu fikri seç
+              <Check size={15} /> {t('Bu fikri seç')}
             </Button>
           </div>
         )}
@@ -83,9 +85,9 @@ export default function ArtistDate({ week, onWeekChange }) {
   return (
     <div>
       <PageHeader
-        eyebrow="Haftada bir, yalnızca sen"
-        title="İlham Randevusu"
-        description="Kendinle baş başa, bir-iki saatlik meraklı bir keşif. Kimseyi davet etme; bu randevu yalnızca sana ait."
+        eyebrow={t('Haftada bir, yalnızca sen')}
+        title={t('İlham Randevusu')}
+        description={t('Kendinle baş başa, bir-iki saatlik meraklı bir keşif. Kimseyi davet etme; bu randevu yalnızca sana ait.')}
         art={<Ticket className="h-full w-full" />}
         accent={C.sun}
       >
@@ -98,44 +100,44 @@ export default function ArtistDate({ week, onWeekChange }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
-                  {week}. Hafta · {w.theme}
+                  {t('{n}. Hafta', { n: week })} · {w.theme}
                 </p>
-                <h2 className="poster-shadow mt-1 font-display text-4xl" style={{ '--ps': C.sun }}>Randevu planı</h2>
+                <h2 className="poster-shadow mt-1 font-display text-4xl" style={{ '--ps': C.sun }}>{t('Randevu planı')}</h2>
               </div>
               <div className="flex gap-2">
                 <Chip active={!ad.done} color={C.sun} onClick={() => set({ done: false })}>
-                  <CalendarDays size={14} /> Planlandı
+                  <CalendarDays size={14} /> {t('Planlandı')}
                 </Chip>
                 <Chip active={!!ad.done} color={C.lime} onClick={() => set({ done: true })}>
-                  <Check size={14} /> Gerçekleşti
+                  <Check size={14} /> {t('Gerçekleşti')}
                 </Chip>
               </div>
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <Field label="Etkinlik" icon={Sparkles} className="sm:col-span-2">
+              <Field label={t('Etkinlik')} icon={Sparkles} className="sm:col-span-2">
                 <input
                   className={`${inputClass} text-lg font-bold`}
                   value={ad.title || ''}
                   onChange={(e) => set({ title: e.target.value })}
-                  placeholder="ör. Kadıköy'de sahaf turu"
+                  placeholder={t("ör. Kadıköy'de sahaf turu")}
                 />
               </Field>
-              <Field label="Tarih" icon={CalendarDays}>
+              <Field label={t('Tarih')} icon={CalendarDays}>
                 <input type="date" className={inputClass} value={ad.date || ''} onChange={(e) => set({ date: e.target.value })} />
               </Field>
-              <Field label="Mekân" icon={MapPin}>
-                <input className={inputClass} value={ad.place || ''} onChange={(e) => set({ place: e.target.value })} placeholder="Nereye gideceksin?" />
+              <Field label={t('Mekân')} icon={MapPin}>
+                <input className={inputClass} value={ad.place || ''} onChange={(e) => set({ place: e.target.value })} placeholder={t('Nereye gideceksin?')} />
               </Field>
-              <Field label="Bütçe" icon={Wallet} className="sm:col-span-2">
-                <input className={inputClass} value={ad.budget || ''} onChange={(e) => set({ budget: e.target.value })} placeholder="ör. 150 TL ya da ücretsiz" />
+              <Field label={t('Bütçe')} icon={Wallet} className="sm:col-span-2">
+                <input className={inputClass} value={ad.budget || ''} onChange={(e) => set({ budget: e.target.value })} placeholder={t('ör. 150 TL ya da ücretsiz')} />
               </Field>
-              <Field label="Notlar ve hazırlık" icon={NotebookPen} className="sm:col-span-2">
+              <Field label={t('Notlar ve hazırlık')} icon={NotebookPen} className="sm:col-span-2">
                 <AutoTextarea
                   className={inputClass}
                   value={ad.notes || ''}
                   onChange={(v) => set({ notes: v })}
-                  placeholder="Yanına ne alacaksın? Telefonu sessize almak gibi küçük niyetler…"
+                  placeholder={t('Yanına ne alacaksın? Telefonu sessize almak gibi küçük niyetler…')}
                 />
               </Field>
             </div>
@@ -143,13 +145,13 @@ export default function ArtistDate({ week, onWeekChange }) {
 
           <Card className="relative p-5 sm:p-7">
             <Sparkle color={C.pink} className="absolute -right-4 -top-5 h-12 w-12" />
-            <p className="-rotate-2 font-hand text-2xl font-bold text-clay">Randevudan sonra</p>
-            <h2 className="poster-shadow font-display text-4xl" style={{ '--ps': C.pink }}>Nasıl hissettirdi?</h2>
-            {!ad.done && <p className="mt-1 text-sm text-muted">Randevuna çıktıktan sonra burayı doldurabilirsin.</p>}
+            <p className="-rotate-2 font-hand text-2xl font-bold text-clay">{t('Randevudan sonra')}</p>
+            <h2 className="poster-shadow font-display text-4xl" style={{ '--ps': C.pink }}>{t('Nasıl hissettirdi?')}</h2>
+            {!ad.done && <p className="mt-1 text-sm text-muted">{t('Randevuna çıktıktan sonra burayı doldurabilirsin.')}</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {MOODS.map((m, i) => (
                 <Chip key={m} color={bright(i)} active={ad.mood === m} onClick={() => set({ mood: ad.mood === m ? '' : m })}>
-                  {m}
+                  {t(m)}
                 </Chip>
               ))}
             </div>
@@ -158,12 +160,12 @@ export default function ArtistDate({ week, onWeekChange }) {
               minRows={5}
               value={ad.reflection || ''}
               onChange={(v) => set({ reflection: v })}
-              placeholder="Neler gördün, neler duydun? İçindeki sanatçı ne istedi? Seni şaşırtan bir şey oldu mu?"
+              placeholder={t('Neler gördün, neler duydun? İçindeki sanatçı ne istedi? Seni şaşırtan bir şey oldu mu?')}
             />
             {(ad.title || ad.reflection) && (
               <div className="mt-4 flex justify-end">
-                <ConfirmButton variant="ghost" size="sm" onConfirm={() => clearArtistDate(week)} confirmLabel="Bu haftanın kartı silinsin mi?">
-                  <RotateCcw size={14} /> Kartı temizle
+                <ConfirmButton variant="ghost" size="sm" onConfirm={() => clearArtistDate(week)} confirmLabel={t('Bu haftanın kartı silinsin mi?')}>
+                  <RotateCcw size={14} /> {t('Kartı temizle')}
                 </ConfirmButton>
               </div>
             )}
@@ -174,9 +176,9 @@ export default function ArtistDate({ week, onWeekChange }) {
           <Inspiration onPick={pick} />
 
           <Card className="p-5 sm:p-6">
-            <h2 className="font-display text-2xl">Randevu geçmişi</h2>
+            <h2 className="font-display text-2xl">{t('Randevu geçmişi')}</h2>
             {history.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">Planladığın randevular burada birikecek.</p>
+              <p className="mt-2 text-sm text-muted">{t('Planladığın randevular burada birikecek.')}</p>
             ) : (
               <ul className="mt-3 space-y-1">
                 {history.map((x) => {
@@ -191,9 +193,9 @@ export default function ArtistDate({ week, onWeekChange }) {
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-bold">{h.title}</span>
                           <span className="block text-xs text-muted">
-                            {h.done ? 'Gerçekleşti' : 'Planlandı'}
+                            {h.done ? t('Gerçekleşti') : t('Planlandı')}
                             {h.date ? ` · ${formatMedium(h.date)}` : ''}
-                            {h.mood ? ` · ${h.mood}` : ''}
+                            {h.mood ? ` · ${t(h.mood)}` : ''}
                           </span>
                         </span>
                       </button>

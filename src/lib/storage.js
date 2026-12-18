@@ -1,10 +1,10 @@
 import { isDateKey, todayKey } from './dates';
 import { isMoodId } from './palette';
+import { detectLang, isLang } from '../i18n';
 
 export const STORAGE_KEY = 'sanatci-defteri:v1';
 export const SCHEMA_VERSION = 1;
 export const APP_ID = 'sanatci-defteri';
-// Uygulamanın eski adıyla kaydedilmiş veriler ilk açılışta yeni anahtara taşınır
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (x) => (typeof x === 'string' ? x : '');
@@ -27,6 +27,7 @@ export function createDefaultData() {
       name: '', // yolculuk resminin imzası
       paintingVariant: 0, // "başka bir kompozisyon" ile değişen resim varyasyonu
       reminderTime: '07:30', // takvime eklenen sabah hatırlatmasının saati
+      lang: detectLang(), // arayüz dili: 'tr' ya da 'en'
     },
     pages: {}, // { 'YYYY-AA-GG': { text, week, color, createdAt, updatedAt } }
     artistDates: {}, // { [hafta]: { title, date, place, budget, notes, done, mood, reflection } }
@@ -77,6 +78,9 @@ export function normalizeData(raw) {
       name: str(settings.name).slice(0, 40),
       paintingVariant: Number.isInteger(settings.paintingVariant) ? settings.paintingVariant : 0,
       reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings.reminderTime)) ? settings.reminderTime : '07:30',
+      // Dil seçeneği gelmeden önce kaydedilmiş veriler Türkçe arayüzde yazılmıştı: onlar Türkçe kalsın.
+      // Yeni kullanıcı (kayıt yok) tarayıcının diline göre başlar.
+      lang: isLang(settings.lang) ? settings.lang : raw?.settings ? 'tr' : base.settings.lang,
     },
     pages,
     artistDates: byWeek(raw.artistDates, (v) => ({ ...v })),

@@ -1,13 +1,16 @@
 // "İlham Ver" butonu için tek başına yapılabilecek İlham Randevusu fikirleri.
 // budget: 'ucretsiz' | 'dusuk' | 'orta'
 
-export const BUDGETS = {
+import { live } from '../i18n';
+import { BUDGETS_EN, IDEAS_EN } from './ideas.en';
+
+const BUDGETS_TR = {
   ucretsiz: 'Ücretsiz',
   dusuk: 'Düşük bütçe',
   orta: 'Orta bütçe',
 };
 
-export const IDEAS = [
+const IDEAS_TR = [
   { title: 'Farklı bir semtte fotoğraf yürüyüşü', desc: 'Hiç gitmediğin bir semte git; yalnızca kapıları, pencereleri ya da gölgeleri fotoğrafla.', budget: 'ucretsiz', time: '1,5 saat' },
   { title: 'Sahaf turu', desc: 'Bir sahafta acele etmeden gez; kapağı ya da ilk cümlesi seni çağıran bir kitap seç.', budget: 'dusuk', time: '1 saat' },
   { title: 'Yeni bir kafede suluboya eskiz', desc: 'Küçük bir suluboya seti al, pencere kenarında gördüğün bir köşeyi boya. Güzel olmak zorunda değil.', budget: 'dusuk', time: '1,5 saat' },
@@ -49,3 +52,6 @@ export const IDEAS = [
   { title: 'Eski fotoğraf albümü', desc: 'Ailenin eski fotoğraflarından birini seç ve o anın içinden bir hikâye yaz.', budget: 'ucretsiz', time: '1 saat' },
   { title: 'Kısa tren/otobüs kaçamağı', desc: 'Yakın bir kasabaya git, haritaya bakmadan yürü ve kaybolmanın tadını çıkar.', budget: 'orta', time: 'Yarım gün' },
 ];
+
+export const BUDGETS = live(BUDGETS_TR, BUDGETS_EN);
+export const IDEAS = live(IDEAS_TR, IDEAS_EN);

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { WEEKS } from '../data/weeks';
 import { C, inkOn, MOOD_COLORS, moodColor, weekColor } from '../lib/palette';
+import { t } from '../i18n';
 
 export function Card({ className = '', as: Tag = 'div', ...props }) {
   return <Tag className={`rounded-[1.4rem] border-2 border-edge bg-surface shadow-pop ${className}`} {...props} />;
@@ -44,12 +45,12 @@ export function Button({ variant = 'secondary', size = 'md', className = '', typ
 }
 
 /** İki adımlı onay: ilk tıkta uyarır, ikinci tıkta işlemi yapar. */
-export function ConfirmButton({ onConfirm, children, confirmLabel = 'Emin misin? Tekrar tıkla', ...props }) {
+export function ConfirmButton({ onConfirm, children, confirmLabel = t('Emin misin? Tekrar tıkla'), ...props }) {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return undefined;
-    const t = setTimeout(() => setArmed(false), 4000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(timer);
   }, [armed]);
   return (
     <Button
@@ -83,8 +84,8 @@ export function ProgressBar({ value, max = 100, tone = 'sage', color, className 
         className="stripes h-full rounded-full border-r-2 border-edge transition-[width] duration-700 ease-out"
         style={{ width: `${pct}%`, backgroundColor: color || TONES[tone] || C.green, borderRightWidth: pct > 0 && pct < 100 ? 2 : 0 }}
       />
-      {ticks.map((t) => (
-        <span key={t} className="absolute top-0 h-full w-0.5 bg-edge/35" style={{ left: `${t}%` }} />
+      {ticks.map((tick) => (
+        <span key={tick} className="absolute top-0 h-full w-0.5 bg-edge/35" style={{ left: `${tick}%` }} />
       ))}
     </div>
   );
@@ -115,8 +116,8 @@ export function AutoTextarea({ value, onChange, className = '', minRows = 3, noE
     const el = ref.current;
     if (!el || !noErase) return undefined;
     const onBeforeInput = (e) => {
-      const t = e.inputType || '';
-      if (t.startsWith('delete') || t.startsWith('history')) {
+      const type = e.inputType || '';
+      if (type.startsWith('delete') || type.startsWith('history')) {
         e.preventDefault();
         return;
       }
@@ -204,19 +205,20 @@ export function WeekSwitcher({ week, onChange, currentWeek }) {
   const w = WEEKS[week - 1];
   return (
     <div className="inline-flex items-center gap-1 rounded-full border-2 border-edge bg-surface p-1 shadow-pop">
-      <Button variant="ghost" size="icon" onClick={() => onChange(week - 1)} disabled={week <= 1} aria-label="Önceki hafta">
+      <Button variant="ghost" size="icon" onClick={() => onChange(week - 1)} disabled={week <= 1} aria-label={t('Önceki hafta')}>
         <ChevronLeft size={18} />
       </Button>
       <div className="flex min-w-36 items-center gap-2.5 px-1">
         <WeekBadge n={week} />
         <div className="leading-tight">
           <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
-            {week}. Hafta{week === currentWeek ? ' · aktif' : ''}
+            {t('{n}. Hafta', { n: week })}
+            {week === currentWeek ? ` · ${t('aktif')}` : ''}
           </div>
           <div className="font-display text-lg">{w.theme}</div>
         </div>
       </div>
-      <Button variant="ghost" size="icon" onClick={() => onChange(week + 1)} disabled={week >= 12} aria-label="Sonraki hafta">
+      <Button variant="ghost" size="icon" onClick={() => onChange(week + 1)} disabled={week >= 12} aria-label={t('Sonraki hafta')}>
         <ChevronRight size={18} />
       </Button>
     </div>
@@ -268,7 +270,7 @@ export function Modal({ open, onClose, title, children }) {
           <h2 className="poster-shadow font-display text-3xl" style={{ '--ps': C.sun }}>
             {title}
           </h2>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Kapat">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t('Kapat')}>
             <X size={18} />
           </Button>
         </div>
@@ -283,7 +285,7 @@ export function Modal({ open, onClose, title, children }) {
 export function DayDots({ count, size = 'md', color = C.pink, empty, colors = [] }) {
   const s = size === 'sm' ? 'h-2.5 w-2.5 border-[1.5px]' : 'h-4 w-4 border-2';
   return (
-    <div className={`flex ${size === 'sm' ? 'gap-1' : 'gap-1.5'}`} aria-label={`7 günün ${count} gününde yazıldı`}>
+    <div className={`flex ${size === 'sm' ? 'gap-1' : 'gap-1.5'}`} aria-label={t('7 günün {count} gününde yazıldı', { count })}>
       {Array.from({ length: 7 }, (_, i) => {
         // Günün kişisel rengi varsa o, yoksa varsayılan dolgu
         const fill = colors[i]?.hex || (i < count ? color : empty);
@@ -301,7 +303,7 @@ export function DayDots({ count, size = 'md', color = C.pink, empty, colors = []
 }
 
 /** Duygu adlı poster renklerinden birini seçtiren yuvarlak paletler. */
-export function ColorPicker({ value, onChange, label = 'Renk seç', size = 'md', allowClear = true }) {
+export function ColorPicker({ value, onChange, label = t('Renk seç'), size = 'md', allowClear = true }) {
   const [hover, setHover] = useState(null);
   const shown = moodColor(hover) || moodColor(value);
   const dot = size === 'sm' ? 'h-7 w-7' : 'h-9 w-9';
@@ -336,10 +338,14 @@ export function ColorPicker({ value, onChange, label = 'Renk seç', size = 'md',
         {shown ? (
           <>
             <span className="font-hand text-xl font-bold text-ink">{shown.name}</span>
-            {value && hover && hover !== value ? ' · seçmek için tıkla' : value === shown.id && allowClear ? ' · kaldırmak için tekrar tıkla' : ''}
+            {value && hover && hover !== value
+              ? ` · ${t('seçmek için tıkla')}`
+              : value === shown.id && allowClear
+                ? ` · ${t('kaldırmak için tekrar tıkla')}`
+                : ''}
           </>
         ) : (
-          'Bir renk seç'
+          t('Bir renk seç')
         )}
       </p>
     </div>

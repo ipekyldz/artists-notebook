@@ -6,13 +6,19 @@ import '@fontsource-variable/caveat';
 import '@fontsource-variable/baloo-2';
 import '@fontsource-variable/bricolage-grotesque';
 import './index.css';
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
 import App from './App';
+
+// Dil değişince bütün arayüz yeni dille baştan çizilir
+function LangRoot() {
+  const { data } = useApp();
+  return <App key={data.settings.lang} />;
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppProvider>
-      <App />
+      <LangRoot />
     </AppProvider>
   </StrictMode>,
 );

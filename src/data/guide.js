@@ -1,6 +1,9 @@
 // Sanatçı Defteri'nin araçları ve ilkeleri (özgün metin).
 
-export const GUIDE = {
+import { live } from '../i18n';
+import { GUIDE_EN } from './guide.en';
+
+const GUIDE_TR = {
   title: 'Defterin nasıl çalışır?',
   summary:
     'Sanatçı Defteri, on iki hafta boyunca yaratıcılığına her gün biraz yer açman için tasarlandı. Hepsi birkaç basit araca dayanıyor; hiçbirini kusursuz yapmak zorunda değilsin.',
@@ -33,3 +36,5 @@ export const GUIDE = {
     'Yazdıkların yalnızca bu tarayıcıda kalır.',
   ],
 };
+
+export const GUIDE = live(GUIDE_TR, GUIDE_EN);

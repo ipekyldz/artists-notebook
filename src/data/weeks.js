@@ -8,7 +8,10 @@
 //  prompts        · sabah yazısı için ilham soruları
 //  affirmation    · haftanın olumlaması
 
-export const WEEKS = [
+import { live } from '../i18n';
+import { WEEKS_EN } from './weeks.en';
+
+const WEEKS_TR = [
   {
     n: 1,
     theme: 'Merak',
@@ -226,5 +229,8 @@ export const WEEKS = [
     affirmation: 'Yaratıcı yolculuğum devam ediyor.',
   },
 ];
+
+/** Etkin dildeki 12 hafta. */
+export const WEEKS = live(WEEKS_TR, WEEKS_EN);
 
 export const getWeek = (n) => WEEKS[Math.min(12, Math.max(1, n)) - 1];

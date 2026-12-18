@@ -1,6 +1,9 @@
 // Kullanıcıya verilerinin nerede durduğunu açıkça anlatan gizlilik notu.
 
-export const PRIVACY = {
+import { live } from '../i18n';
+import { PRIVACY_EN } from './privacy.en';
+
+const PRIVACY_TR = {
   title: 'Yazdıkların sende kalır',
   short: 'Yazdıkların yalnızca bu cihazda, bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez.',
   points: [
@@ -14,3 +17,5 @@ export const PRIVACY = {
     'İndirdiğin yedek ve metin dosyaları düz metindir; onları güvendiğin bir yerde sakla.',
   ],
 };
+
+export const PRIVACY = live(PRIVACY_TR, PRIVACY_EN);

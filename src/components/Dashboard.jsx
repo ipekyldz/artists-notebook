@@ -12,11 +12,12 @@ import WeekDetail from './WeekDetail';
 import JourneyPoster from './JourneyPoster';
 import { PrivacyCard, RememberList, ToolList } from './Guide';
 import { GUIDE } from '../data/guide';
+import { t } from '../i18n';
 
 const AD_LABEL = {
-  done: 'Gerçekleşti',
-  planned: 'Planlandı',
-  none: 'Henüz planlanmadı',
+  done: () => t('Gerçekleşti'),
+  planned: () => t('Planlandı'),
+  none: () => t('Henüz planlanmadı'),
 };
 
 function StatCard({ label, color, fg, children, footer, deco }) {
@@ -66,13 +67,13 @@ export default function Dashboard({ onNavigate }) {
         <Confetti className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[42%] opacity-80 md:block" colors={[wc.accent, C.cream, C.pink, C.lemon]} />
         <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
           <div className="min-w-0">
-            <Label className="opacity-85">Sanatçı Defteri · 12 haftalık yolculuk</Label>
+            <Label className="opacity-85">{t('Sanatçı Defteri · 12 haftalık yolculuk')}</Label>
             <p className="mt-4 -rotate-2 font-hand text-3xl font-bold leading-none sm:text-4xl" style={{ color: wc.accent }}>
               {greeting()},
             </p>
             <p className="mt-1 text-sm font-semibold capitalize opacity-80">{formatLong(todayKey())}</p>
             <h1 className="mt-5 font-display leading-[0.95]">
-              <span className="block text-2xl opacity-90 sm:text-3xl">{current}. Hafta</span>
+              <span className="block text-2xl opacity-90 sm:text-3xl">{t('{n}. Hafta', { n: current })}</span>
               <span className="poster-shadow block text-6xl uppercase sm:text-8xl" style={{ '--ps': wc.fg === C.night ? wc.accent : C.night }}>
                 {week.theme}
               </span>
@@ -87,16 +88,16 @@ export default function Dashboard({ onNavigate }) {
                 style={{ backgroundColor: wc.accent }}
               >
                 <PenLine size={18} strokeWidth={2.4} />
-                {todayWords > 0 ? 'Bugünün yazısına devam et' : 'Bugünün Sabah Yazısını yaz'}
+                {todayWords > 0 ? t('Bugünün yazısına devam et') : t('Bugünün Sabah Yazısını yaz')}
               </button>
               <Button size="lg" variant="secondary" className="pop-sm" onClick={() => onNavigate('bulusma', current)}>
-                <CalendarHeart size={18} strokeWidth={2.4} /> Randevunu planla
+                <CalendarHeart size={18} strokeWidth={2.4} /> {t('Randevunu planla')}
               </Button>
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-3 border-t-2 border-dashed pt-5" style={{ borderColor: `color-mix(in oklab, ${wc.fg} 40%, transparent)` }}>
               <label htmlFor="current-week" className="text-sm font-bold">
-                Hangi haftadasın?
+                {t('Hangi haftadasın?')}
               </label>
               <select
                 id="current-week"
@@ -106,7 +107,7 @@ export default function Dashboard({ onNavigate }) {
               >
                 {WEEKS.map((w) => (
                   <option key={w.n} value={w.n}>
-                    {w.n}. Hafta — {w.theme}
+                    {t('{n}. Hafta', { n: w.n })} — {w.theme}
                   </option>
                 ))}
               </select>
@@ -125,24 +126,30 @@ export default function Dashboard({ onNavigate }) {
 
       {/* Özet kartları */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Genel ilerleme" color={C.cobalt} fg={C.cream} footer={`Tamamlanan: %${pct} · Şu an ${current}. haftadasın`} deco={<Sparkle color={C.sun} />}>
+        <StatCard
+          label={t('Genel ilerleme')}
+          color={C.cobalt}
+          fg={C.cream}
+          footer={t('Tamamlanan: %{pct} · Şu an {n}. haftadasın', { pct, n: current })}
+          deco={<Sparkle color={C.sun} />}
+        >
           <p className="font-display text-5xl leading-none">
             {totals.completedWeeks}
-            <span className="text-xl opacity-80"> / 12 hafta</span>
+            <span className="text-xl opacity-80"> {t('/ 12 hafta')}</span>
           </p>
-          <ProgressBar value={totals.completedWeeks} max={12} color={C.sun} className="mt-4" label="Genel ilerleme" />
+          <ProgressBar value={totals.completedWeeks} max={12} color={C.sun} className="mt-4" label={t('Genel ilerleme')} />
         </StatCard>
 
         <StatCard
-          label="Bu hafta · Sabah Yazısı"
+          label={t('Bu hafta · Sabah Yazısı')}
           color={C.pink}
           fg={C.night}
-          footer={todayWords > 0 ? `Bugün ${formatNumber(todayWords)} / ${DAILY_GOAL} kelime` : 'Bugün henüz yazılmadı'}
+          footer={todayWords > 0 ? t('Bugün {words} / {goal} kelime', { words: formatNumber(todayWords), goal: DAILY_GOAL }) : t('Bugün henüz yazılmadı')}
           deco={<Star color={C.lemon} />}
         >
           <p className="font-display text-5xl leading-none">
             {stats.pageDays}
-            <span className="text-xl opacity-75"> / 7 gün</span>
+            <span className="text-xl opacity-75"> {t('/ 7 gün')}</span>
           </p>
           <div className="mt-4">
             <DayDots count={Math.min(7, stats.pageDays)} color={C.lemon} empty={C.bubble} colors={weekDayColors(data.pages, current).slice(0, 7)} />
@@ -150,13 +157,13 @@ export default function Dashboard({ onNavigate }) {
         </StatCard>
 
         <StatCard
-          label="Bu hafta · İlham Randevusu"
+          label={t('Bu hafta · İlham Randevusu')}
           color={C.sun}
           fg={C.night}
           deco={<Burst color={C.tangerine} points={10} />}
           footer={
             <button onClick={() => onNavigate('bulusma', current)} className="font-bold underline decoration-2 underline-offset-4 hover:no-underline">
-              {stats.artistDate === 'none' ? 'Şimdi planla →' : 'Ayrıntıları aç →'}
+              {stats.artistDate === 'none' ? t('Şimdi planla →') : t('Ayrıntıları aç →')}
             </button>
           }
         >
@@ -168,26 +175,26 @@ export default function Dashboard({ onNavigate }) {
             ) : (
               <CircleDashed size={26} strokeWidth={2.4} className="opacity-70" />
             )}
-            <p className="font-display text-2xl leading-tight">{AD_LABEL[stats.artistDate]}</p>
+            <p className="font-display text-2xl leading-tight">{AD_LABEL[stats.artistDate]()}</p>
           </div>
           {ad?.title && <p className="mt-2 line-clamp-2 text-sm font-medium">{ad.title}</p>}
         </StatCard>
 
         <StatCard
-          label="Alışkanlık serisi"
+          label={t('Alışkanlık serisi')}
           color={C.forest}
           fg={C.cream}
-          footer={`${formatNumber(totals.days)} gün · ${formatNumber(totals.words)} kelime toplam`}
+          footer={t('{days} gün · {words} kelime toplam', { days: formatNumber(totals.days), words: formatNumber(totals.words), n: totals.days })}
           deco={<Sparkle color={C.lime} />}
         >
           <div className="flex items-center gap-2">
             <Flame size={30} strokeWidth={2.4} style={{ color: totals.streak > 0 ? C.sun : undefined }} className={totals.streak > 0 ? '' : 'opacity-60'} />
             <p className="font-display text-5xl leading-none">
               {totals.streak}
-              <span className="text-xl opacity-80"> gün üst üste</span>
+              <span className="text-xl opacity-80"> {t('gün üst üste', { n: totals.streak })}</span>
             </p>
           </div>
-          <p className="mt-3 text-sm font-medium">{totals.artistDates} İlham Randevusu gerçekleşti</p>
+          <p className="mt-3 text-sm font-medium">{t('{n} İlham Randevusu gerçekleşti', { n: totals.artistDates })}</p>
         </StatCard>
       </div>
 
@@ -195,19 +202,19 @@ export default function Dashboard({ onNavigate }) {
       <Card className="p-5 sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="-rotate-2 font-hand text-2xl font-bold text-clay">12 haftalık harita</p>
+            <p className="-rotate-2 font-hand text-2xl font-bold text-clay">{t('12 haftalık harita')}</p>
             <h2 className="poster-shadow font-display text-4xl" style={{ '--ps': C.sun }}>
-              Yolculuğun
+              {t('Yolculuğun')}
             </h2>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-ink-soft">
             <span className="flex items-center gap-1.5">
-              <span className="grid h-5 w-5 place-items-center rounded-full border-2 border-edge bg-surface text-ink"><Check size={11} strokeWidth={4} /></span> Tamamlandı
+              <span className="grid h-5 w-5 place-items-center rounded-full border-2 border-edge bg-surface text-ink"><Check size={11} strokeWidth={4} /></span> {t('Tamamlandı')}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="rounded-full border-2 border-edge bg-lemon px-1.5 text-[10px] font-extrabold text-night">ŞU AN</span> Aktif hafta
+              <span className="rounded-full border-2 border-edge bg-lemon px-1.5 text-[10px] font-extrabold text-night">{t('ŞU AN')}</span> {t('Aktif hafta')}
             </span>
-            <span className="flex items-center gap-1.5">Bir haftaya tıkla, ayrıntısı açılsın</span>
+            <span className="flex items-center gap-1.5">{t('Bir haftaya tıkla, ayrıntısı açılsın')}</span>
           </div>
         </div>
 
@@ -229,19 +236,19 @@ export default function Dashboard({ onNavigate }) {
                 >
                   <WeekMotif n={w.n} color={c.accent} className="pointer-events-none absolute -bottom-2 -right-2 h-14 w-14 opacity-90 transition-transform duration-500 group-hover:rotate-12" />
                   <div className="relative flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] opacity-85">Hafta {String(w.n).padStart(2, '0')}</span>
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] opacity-85">{t('Hafta {nn}', { nn: String(w.n).padStart(2, '0') })}</span>
                     {s.checkinDone ? (
                       <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-edge bg-surface text-ink">
                         <Check size={15} strokeWidth={3.5} />
                       </span>
                     ) : isCurrent ? (
-                      <span className="rotate-6 rounded-full border-2 border-edge bg-lemon px-2 py-0.5 text-[10px] font-extrabold text-night">ŞU AN</span>
+                      <span className="rotate-6 rounded-full border-2 border-edge bg-lemon px-2 py-0.5 text-[10px] font-extrabold text-night">{t('ŞU AN')}</span>
                     ) : null}
                   </div>
                   <span className="relative mt-2 font-display text-2xl uppercase leading-none sm:text-[1.7rem]">{w.theme}</span>
                   <span className="relative mt-auto flex items-center gap-2 pt-4">
                     <DayDots count={Math.min(7, s.pageDays)} size="sm" color={c.accent} empty="transparent" colors={weekDayColors(data.pages, w.n).slice(0, 7)} />
-                    {artistDateStatus(data.artistDates[w.n]) === 'done' && <Sparkles size={14} aria-label="Randevu gerçekleşti" />}
+                    {artistDateStatus(data.artistDates[w.n]) === 'done' && <Sparkles size={14} aria-label={t('Randevu gerçekleşti')} />}
                   </span>
                 </button>
               </li>
@@ -262,7 +269,7 @@ export default function Dashboard({ onNavigate }) {
         <div className="flex items-center gap-4">
           <Pencil className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
           <div>
-            <p className="-rotate-2 font-hand text-2xl font-bold leading-none text-clay">Başlamadan önce</p>
+            <p className="-rotate-2 font-hand text-2xl font-bold leading-none text-clay">{t('Başlamadan önce')}</p>
             <h2 className="poster-shadow mt-1 font-display text-4xl" style={{ '--ps': C.sky }}>
               {GUIDE.title}
             </h2>

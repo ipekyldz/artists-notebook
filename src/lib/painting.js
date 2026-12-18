@@ -10,6 +10,7 @@ import { C, moodColor } from './palette';
 import { weekPersonalColor } from './stats';
 import { wordCount } from './text';
 import { dominantTheme, themeById } from './themes';
+import { t } from '../i18n';
 
 export const ART_W = 1080;
 export const ART_H = 1350;
@@ -762,13 +763,13 @@ export async function drawPainting(canvas, model, scale = 1) {
   ctx.fillRect(0, 0, W, H);
 
   // 9) İmza etiketi
-  const label = model.name || 'Sanatçı Defteri';
+  const label = model.name || t('Sanatçı Defteri');
   ctx.save();
   ctx.translate(W - 44, H - 42);
   ctx.rotate(-0.035);
   ctx.font = '700 46px "Caveat Variable", cursive';
   const tw = ctx.measureText(label).width;
-  const sub = `12 haftalık yolculuk · ${model.year}`;
+  const sub = `${t('12 haftalık yolculuk')} · ${model.year}`;
   ctx.font = '700 16px "Bricolage Grotesque Variable", sans-serif';
   const sw = ctx.measureText(sub).width;
   const bw = Math.max(tw, sw) + 40;

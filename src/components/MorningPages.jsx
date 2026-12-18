@@ -11,6 +11,7 @@ import { Mug } from './Deco';
 import { C, moodColor } from '../lib/palette';
 import { FocusMode, NoEraseCard, PaperEditor, WordProgress } from './PaperEditor';
 import { PRIVACY } from '../data/privacy';
+import { t } from '../i18n';
 import Affirmations from './Affirmations';
 import PageArchive from './PageArchive';
 import MorningReminder from './MorningReminder';
@@ -35,7 +36,7 @@ export default function MorningPages() {
   const words = wordCount(text);
   const isToday = dateKey === today;
   const color = moodColor(page?.color);
-  const onChange = (t) => updatePage(dateKey, t);
+  const onChange = (value) => updatePage(dateKey, value);
 
   const openDate = (k) => {
     setDateKey(k > today ? today : k);
@@ -46,17 +47,17 @@ export default function MorningPages() {
   return (
     <div>
       <PageHeader
-        eyebrow="Her sabah, kendinle"
-        title="Sabah Yazısı"
-        description="Uyanır uyanmaz aklından geçenleri durmadan yaz. Güzel yazmak zorunda değilsin; bu, zihnini boşaltıp güne hafiflemiş başlamanın yolu."
+        eyebrow={t('Her sabah, kendinle')}
+        title={t('Sabah Yazısı')}
+        description={t('Uyanır uyanmaz aklından geçenleri durmadan yaz. Güzel yazmak zorunda değilsin; bu, zihnini boşaltıp güne hafiflemiş başlamanın yolu.')}
         art={<Mug className="h-full w-full" />}
         accent={C.sun}
       >
         <div className="inline-flex rounded-full border-2 border-edge bg-surface p-1 shadow-pop" role="tablist">
           {[
-            ['yaz', 'Yaz', PenLine],
-            ['olumla', 'Olumlamalar', Heart],
-            ['arsiv', 'Arşiv', Archive],
+            ['yaz', t('Yaz'), PenLine],
+            ['olumla', t('Olumlamalar'), Heart],
+            ['arsiv', t('Arşiv'), Archive],
           ].map(([id, label, Icon]) => (
             <button
               key={id}
@@ -68,7 +69,7 @@ export default function MorningPages() {
               }`}
             >
               <Icon size={15} /> <span className={id === 'olumla' ? 'hidden sm:inline' : ''}>{label}</span>
-              {id === 'olumla' && <span className="sm:hidden">Olumla</span>}
+              {id === 'olumla' && <span className="sm:hidden">{t('Olumla')}</span>}
             </button>
           ))}
         </div>
@@ -84,39 +85,40 @@ export default function MorningPages() {
             {/* Tarih çubuğu */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" onClick={() => setDateKey(addDays(dateKey, -1))} aria-label="Önceki gün">
+                <Button variant="ghost" size="icon" onClick={() => setDateKey(addDays(dateKey, -1))} aria-label={t('Önceki gün')}>
                   <ChevronLeft size={18} />
                 </Button>
                 <div className="px-1">
                   <p className="font-display text-xl capitalize leading-tight">{formatLong(dateKey)}</p>
                   <p className="text-xs font-medium text-muted">
-                    {isToday ? 'Bugün' : 'Geçmiş bir gün'}
-                    {page ? ` · ${page.week}. haftaya kayıtlı` : ` · ${data.settings.currentWeek}. haftaya kaydedilecek`}
+                    {isToday ? t('Bugün') : t('Geçmiş bir gün')}
+                    {' · '}
+                    {page ? t('{n}. haftaya kayıtlı', { n: page.week }) : t('{n}. haftaya kaydedilecek', { n: data.settings.currentWeek })}
                   </p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setDateKey(addDays(dateKey, 1))} disabled={isToday} aria-label="Sonraki gün">
+                <Button variant="ghost" size="icon" onClick={() => setDateKey(addDays(dateKey, 1))} disabled={isToday} aria-label={t('Sonraki gün')}>
                   <ChevronRight size={18} />
                 </Button>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {!isToday && (
                   <Button size="sm" onClick={() => setDateKey(today)}>
-                    Bugüne dön
+                    {t('Bugüne dön')}
                   </Button>
                 )}
                 <label className="pop pop-sm relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-2 border-edge bg-surface px-3 text-sm font-bold text-ink">
-                  <CalendarDays size={15} /> Tarih seç
+                  <CalendarDays size={15} /> {t('Tarih seç')}
                   <input
                     type="date"
                     max={today}
                     value={dateKey}
                     onChange={(e) => e.target.value && setDateKey(e.target.value > today ? today : e.target.value)}
                     className="absolute inset-0 cursor-pointer opacity-0"
-                    aria-label="Tarih seç"
+                    aria-label={t('Tarih seç')}
                   />
                 </label>
                 <Button variant="ink" size="sm" onClick={() => setFocus(true)}>
-                  <Maximize2 size={15} /> Odak modu
+                  <Maximize2 size={15} /> {t('Odak modu')}
                 </Button>
               </div>
             </div>
@@ -124,10 +126,10 @@ export default function MorningPages() {
             {/* Günün rengi */}
             <div className="rounded-[1.4rem] border-2 border-edge bg-surface p-4 shadow-pop sm:p-5">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
-                <p className="font-display text-xl">{isToday ? 'Bugün hangi renktesin?' : 'O gün hangi renkteydin?'}</p>
-                <p className="text-xs font-medium text-muted">Seçtiğin renkler yolculuk resmini boyar.</p>
+                <p className="font-display text-xl">{isToday ? t('Bugün hangi renktesin?') : t('O gün hangi renkteydin?')}</p>
+                <p className="text-xs font-medium text-muted">{t('Seçtiğin renkler yolculuk resmini boyar.')}</p>
               </div>
-              <ColorPicker value={page?.color || null} onChange={(c) => setPageColor(dateKey, c)} label="Günün rengi" size="sm" />
+              <ColorPicker value={page?.color || null} onChange={(c) => setPageColor(dateKey, c)} label={t('Günün rengi')} size="sm" />
             </div>
 
             <NoEraseCard on={noErase} onToggle={toggleNoErase} />
@@ -138,7 +140,7 @@ export default function MorningPages() {
               <span>
                 {PRIVACY.short}{' '}
                 <a href="#/yolculuk/gizlilik" className="font-bold underline decoration-2 underline-offset-2">
-                  Gizlilik hakkında
+                  {t('Gizlilik hakkında')}
                 </a>
               </span>
             </p>
@@ -148,16 +150,16 @@ export default function MorningPages() {
             <WordProgress words={words} />
 
             <div className="rounded-[1.4rem] border-2 border-edge bg-surface p-4 shadow-pop sm:p-5">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Bu sayfayı dışa aktar</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">{t('Bu sayfayı dışa aktar')}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button size="sm" disabled={!words} onClick={() => download(`sabah-yazisi-${dateKey}.md`, pageToMarkdown(dateKey, page), 'text/markdown')}>
+                <Button size="sm" disabled={!words} onClick={() => download(`${t('sabah-yazisi')}-${dateKey}.md`, pageToMarkdown(dateKey, page), 'text/markdown')}>
                   <FileDown size={15} /> .md
                 </Button>
-                <Button size="sm" disabled={!words} onClick={() => download(`sabah-yazisi-${dateKey}.txt`, pageToText(dateKey, page))}>
+                <Button size="sm" disabled={!words} onClick={() => download(`${t('sabah-yazisi')}-${dateKey}.txt`, pageToText(dateKey, page))}>
                   <FileText size={15} /> .txt
                 </Button>
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-muted">Yazdıkların her harfte otomatik olarak bu tarayıcıya kaydedilir.</p>
+              <p className="mt-3 text-xs leading-relaxed text-muted">{t('Yazdıkların her harfte otomatik olarak bu tarayıcıya kaydedilir.')}</p>
             </div>
 
             <div className="grain spray relative rounded-[1.4rem] border-2 border-edge p-4 text-sm leading-relaxed text-night shadow-pop sm:p-5" style={{ backgroundColor: C.lilac }}>
@@ -165,22 +167,22 @@ export default function MorningPages() {
                 <p className="-rotate-1 font-hand text-2xl font-bold">
                   {(() => {
                     const i = tip % reminders.length;
-                    if (i < ownAffirmations.length) return 'Senin olumlaman';
-                    if (i < ownAffirmations.length + thisWeek.prompts.length) return 'Yazmaya bir soru';
-                    return 'Hatırlatma';
+                    if (i < ownAffirmations.length) return t('Senin olumlaman');
+                    if (i < ownAffirmations.length + thisWeek.prompts.length) return t('Yazmaya bir soru');
+                    return t('Hatırlatma');
                   })()}
                 </p>
                 <button
-                  onClick={() => setTip((t) => t + 1)}
+                  onClick={() => setTip((n) => n + 1)}
                   className="rounded-full border-2 border-edge bg-surface p-1.5 text-ink transition hover:bg-lemon hover:text-night"
-                  aria-label="Başka bir hatırlatma"
-                  title="Başka bir hatırlatma"
+                  aria-label={t('Başka bir hatırlatma')}
+                  title={t('Başka bir hatırlatma')}
                 >
                   <Shuffle size={14} />
                 </button>
               </div>
               <p className="mt-2 font-display text-xl leading-snug">{reminders[tip % reminders.length]}</p>
-              <p className="mt-3 text-xs font-medium opacity-80">Kötü yazmak serbest. Sıkıcı, dağınık, tekrar eden cümleler tam olarak olması gerekenler.</p>
+              <p className="mt-3 text-xs font-medium opacity-80">{t('Kötü yazmak serbest. Sıkıcı, dağınık, tekrar eden cümleler tam olarak olması gerekenler.')}</p>
             </div>
 
             <MorningReminder />

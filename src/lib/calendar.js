@@ -2,23 +2,23 @@
 // Sunucu yok; her sabah seçilen saatte, o haftanın içeriğinden bir mesajla bildirim gelir.
 import { WEEKS } from '../data/weeks';
 import { addDays, fromKey, toKey } from './dates';
+import { t } from '../i18n';
 
 export const DEFAULT_REMINDER_TIME = '07:30';
-export const isTime = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t));
+export const isTime = (value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value));
 
-const CAL_NAME = 'Sanatçı Defteri · Sabah Yazısı';
 const DURATION_MIN = 20;
 
 /** Haftanın yedi gününe yedi farklı mesaj: üç soru, olumlama ve notlar sırayla. */
 function weekMessages(w) {
   return [
-    { kind: 'Soru', text: w.prompts[0] },
-    { kind: 'Hatırlatma', text: w.notes[0] },
-    { kind: 'Soru', text: w.prompts[1] },
-    { kind: 'Olumlama', text: w.affirmation },
-    { kind: 'Soru', text: w.prompts[2] },
-    { kind: 'Hatırlatma', text: w.notes[1] },
-    { kind: 'Hatırlatma', text: w.notes[2] },
+    { kind: t('Soru'), text: w.prompts[0] },
+    { kind: t('Hatırlatma'), text: w.notes[0] },
+    { kind: t('Soru'), text: w.prompts[1] },
+    { kind: t('Olumlama'), text: w.affirmation },
+    { kind: t('Soru'), text: w.prompts[2] },
+    { kind: t('Hatırlatma'), text: w.notes[1] },
+    { kind: t('Hatırlatma'), text: w.notes[2] },
   ];
 }
 
@@ -80,17 +80,17 @@ export function reminderCalendar({ currentWeek, time, url, now = new Date() }) {
     'PRODID:-//Sanatci Defteri//Sabah Hatirlatmasi//TR',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    `X-WR-CALNAME:${esc(CAL_NAME)}`,
+    `X-WR-CALNAME:${esc(`${t('Sanatçı Defteri')} · ${t('Sabah Yazısı')}`)}`,
   ];
   for (const d of days) {
-    const title = `✏️ Sabah Yazısı · ${d.message.text}`;
+    const title = `✏️ ${t('Sabah Yazısı')} · ${d.message.text}`;
     const body = [
-      `${d.week.n}. hafta · ${d.week.theme} — ${d.week.title}`,
+      `${t('{n}. Hafta', { n: d.week.n })} · ${d.week.theme} — ${d.week.title}`,
       '',
       `${d.message.kind}: ${d.message.text}`,
       '',
-      'Uyanınca aklından geçenleri yaz; hedef yaklaşık 750 kelime. Düzeltme yok, sadece ileri.',
-      url ? `Yazmaya başla: ${url}` : '',
+      t('Uyanınca aklından geçenleri yaz; hedef yaklaşık 750 kelime. Düzeltme yok, sadece ileri.'),
+      url ? t('Yazmaya başla: {url}', { url }) : '',
     ]
       .join('\n')
       .trim();

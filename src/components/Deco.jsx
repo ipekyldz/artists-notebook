@@ -1,4 +1,5 @@
 // Poster süsleri ve küçük çizimler. Hepsi dekoratiftir (aria-hidden).
+import { t } from '../i18n';
 // Konturlar her temada koyu kalır; çıkartma gibi dursunlar.
 import { C } from '../lib/palette';
 
@@ -180,10 +181,10 @@ export function Ticket({ className = '', style }) {
         <line x1="40" y1="38" x2="40" y2="82" stroke={INK} strokeWidth="2.5" strokeDasharray="4 5" strokeLinecap="round" />
         <polygon points={starPoints(5, 11, 6, 25, 60)} fill={C.pink} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
         <text x="75" y="59" textAnchor="middle" fontFamily="Baloo 2 Variable, sans-serif" fontWeight="800" fontSize="12" fill={INK}>
-          1 KİŞİLİK
+          {t('1 KİŞİLİK')}
         </text>
         <text x="75" y="73" textAnchor="middle" fontFamily="Baloo 2 Variable, sans-serif" fontWeight="800" fontSize="10" fill={C.red}>
-          YALNIZ SEN
+          {t('YALNIZ SEN')}
         </text>
       </g>
     </svg>

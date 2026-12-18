@@ -5,34 +5,37 @@ import { TABS } from '../lib/tabs';
 import { formatTime } from '../lib/dates';
 import { Button } from './ui';
 import { SunFace } from './Deco';
+import { LANGS, getLang, t } from '../i18n';
 import { TAB_COLORS, weekColor } from '../lib/palette';
 
 function SaveIndicator() {
   const { saveState } = useApp();
   if (saveState.status === 'error') {
     return (
-      <span className="flex items-center gap-1 text-xs text-clay" title="Tarayıcı depolaması dolu olabilir. Yedek alın.">
-        <CloudOff size={14} /> Kaydedilemedi
+      <span className="flex items-center gap-1 text-xs text-clay" title={t('Tarayıcı depolaması dolu olabilir. Yedek alın.')}>
+        <CloudOff size={14} /> {t('Kaydedilemedi')}
       </span>
     );
   }
   if (saveState.status === 'pending') {
     return (
       <span className="flex items-center gap-1 text-xs text-muted">
-        <LoaderCircle size={14} className="animate-spin" /> Kaydediliyor
+        <LoaderCircle size={14} className="animate-spin" /> {t('Kaydediliyor')}
       </span>
     );
   }
   return (
-    <span className="flex items-center gap-1 text-xs text-muted" title="Tüm veriler bu tarayıcıda saklanır">
+    <span className="flex items-center gap-1 text-xs text-muted" title={t('Tüm veriler bu tarayıcıda saklanır')}>
       <Check size={14} strokeWidth={3} className="text-sage" />
-      {saveState.at ? `Kaydedildi · ${formatTime(saveState.at)}` : 'Tarayıcıda saklanıyor'}
+      {saveState.at ? t('Kaydedildi · {time}', { time: formatTime(saveState.at) }) : t('Tarayıcıda saklanıyor')}
     </span>
   );
 }
 
 export default function Header({ tab, onNavigate, onOpenBackup }) {
-  const { data, toggleTheme } = useApp();
+  const { data, toggleTheme, updateSettings } = useApp();
+  const lang = getLang();
+  const nextLang = LANGS.find((l) => l.id !== lang);
   const dark = data.settings.theme === 'dark';
   const n = data.settings.currentWeek;
   const week = WEEKS[n - 1];
@@ -45,17 +48,17 @@ export default function Header({ tab, onNavigate, onOpenBackup }) {
           <button onClick={() => onNavigate('yolculuk')} className="group flex min-w-0 items-center gap-2.5 rounded-full text-left">
             <SunFace className="h-11 w-11 shrink-0 transition-transform duration-500 group-hover:rotate-45" />
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-xl leading-none">Sanatçı Defteri</span>
+              <span className="block truncate font-display text-xl leading-none">{t('Sanatçı Defteri')}</span>
               <span
                 className="mt-1 inline-block truncate rounded-full border-[1.5px] border-edge px-2 py-px text-[11px] font-bold"
                 style={{ backgroundColor: wc.bg, color: wc.fg }}
               >
-                {n}. hafta · {week.theme}
+                {t('{n}. hafta', { n })} · {week.theme}
               </span>
             </span>
           </button>
 
-          <nav className="ml-auto hidden items-center gap-1.5 md:flex" aria-label="Ana gezinme">
+          <nav className="ml-auto hidden items-center gap-1.5 md:flex" aria-label={t('Ana gezinme')}>
             {TABS.map(({ id, label, short, icon: Icon }) => (
               <button
                 key={id}
@@ -77,10 +80,21 @@ export default function Header({ tab, onNavigate, onOpenBackup }) {
             <div className="mr-1 hidden xl:block">
               <SaveIndicator />
             </div>
-            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={dark ? 'Açık moda geç' : 'Karanlık moda geç'} title={dark ? 'Açık mod' : 'Karanlık mod'}>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => updateSettings({ lang: nextLang.id })}
+              aria-label={t('Dili değiştir: {lang}', { lang: nextLang.label })}
+              title={nextLang.label}
+              className="font-display text-sm"
+              lang={nextLang.id}
+            >
+              {nextLang.short}
+            </Button>
+            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={dark ? t('Açık moda geç') : t('Karanlık moda geç')} title={dark ? t('Açık mod') : t('Karanlık mod')}>
               {dark ? <Sun size={19} /> : <Moon size={19} />}
             </Button>
-            <Button variant="ghost" size="icon" onClick={onOpenBackup} aria-label="Yedekleme ve dışa aktarma" title="Yedekle / Dışa aktar">
+            <Button variant="ghost" size="icon" onClick={onOpenBackup} aria-label={t('Yedekleme ve dışa aktarma')} title={t('Yedekle / Dışa aktar')}>
               <HardDriveDownload size={19} />
             </Button>
           </div>
@@ -90,7 +104,7 @@ export default function Header({ tab, onNavigate, onOpenBackup }) {
       {/* Mobil alt gezinme */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-edge bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
-        aria-label="Ana gezinme"
+        aria-label={t('Ana gezinme')}
       >
         <div className="grid grid-cols-4">
           {TABS.map(({ id, short, icon: Icon }) => (

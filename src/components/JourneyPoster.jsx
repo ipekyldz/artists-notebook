@@ -6,15 +6,16 @@ import { C, MOOD_COLORS } from '../lib/palette';
 import { ART_H, ART_W, drawPainting, paintingModel } from '../lib/painting';
 import { MOTIF_NAMES, THEMES } from '../lib/themes';
 import { todayKey } from '../lib/dates';
+import { locale, t } from '../i18n';
 import { Button, Card, Field, buttonClass, inputClass } from './ui';
 import { Sparkle, Star } from './Deco';
 
 const HOW = [
-  ['Renk', 'Her sabah yazına seçtiğin renk, o günün izinin rengi olur. Haftaların renkleri zemine suluboya gibi yayılır.'],
-  ['Şekil', 'O gün neden söz ettiğine göre: denizden yazdığın gün dalga, sevgiden yazdığın gün kalp olur. Umuttan yazdığın günlerin arasına da yer yer bir uğur böceği konar.'],
-  ['Boyut', 'Ne kadar çok yazdıysan iz o kadar büyük.'],
-  ['Yol', 'Günler, tuvalin üstünden aşağı kıvrılan beyaz noktalı bir yolculuk çizgisi boyunca dizilir.'],
-  ['Işıltı', 'Gerçekleşen her İlham Randevusu sarı bir yıldız, her olumlaman beyaz bir parıltı ekler.'],
+  [() => t('Renk'), () => t('Her sabah yazına seçtiğin renk, o günün izinin rengi olur. Haftaların renkleri zemine suluboya gibi yayılır.')],
+  [() => t('Şekil'), () => t('O gün neden söz ettiğine göre: denizden yazdığın gün dalga, sevgiden yazdığın gün kalp olur. Umuttan yazdığın günlerin arasına da yer yer bir uğur böceği konar.')],
+  [() => t('Boyut'), () => t('Ne kadar çok yazdıysan iz o kadar büyük.')],
+  [() => t('Yol'), () => t('Günler, tuvalin üstünden aşağı kıvrılan beyaz noktalı bir yolculuk çizgisi boyunca dizilir.')],
+  [() => t('Işıltı'), () => t('Gerçekleşen her İlham Randevusu sarı bir yıldız, her olumlaman beyaz bir parıltı ekler.')],
 ];
 
 const HI_SCALE = 2; // indirilen dosya: 2160 × 2700 piksel
@@ -33,7 +34,7 @@ async function renderFile(model) {
 }
 
 const later = (url) => setTimeout(() => URL.revokeObjectURL(url), 60_000);
-const mb = (bytes) => (bytes / 1024 / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+const mb = (bytes) => (bytes / 1024 / 1024).toLocaleString(locale(), { maximumFractionDigits: 1 });
 const isTouch = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 
 /** Kullanıcının renklerinden ve yazdıklarından doğan yolculuk resmi. */
@@ -84,7 +85,7 @@ export default function JourneyPoster() {
   }, [model]);
   useEffect(() => () => fileRef.current && later(fileRef.current.url), []);
 
-  const fileName = `sanatci-defteri-resmim-${todayKey()}.jpg`;
+  const fileName = `${t('sanatci-defteri-resmim')}-${todayKey()}.jpg`;
   const ready = file?.model === model ? file : null;
   const failed = !ready && failedFor === model;
   const shareFile = useMemo(() => {
@@ -105,9 +106,9 @@ export default function JourneyPoster() {
       const f = await renderFile(model);
       download(fileName, f.blob);
       later(f.url);
-      setNote('İndirme başladı. Dosya genellikle İndirilenler klasörüne düşer.');
+      setNote(t('İndirme başladı. Dosya genellikle İndirilenler klasörüne düşer.'));
     } catch {
-      setNote('Bu tarayıcı resmi dosyaya çeviremedi. Başka bir tarayıcıda (Chrome, Safari, Firefox) tekrar dene.');
+      setNote(t('Bu tarayıcı resmi dosyaya çeviremedi. Başka bir tarayıcıda (Chrome, Safari, Firefox) tekrar dene.'));
     } finally {
       setRetrying(false);
     }
@@ -117,7 +118,7 @@ export default function JourneyPoster() {
     try {
       await navigator.share({ files: [shareFile], title: 'Yolculuk resmim' });
     } catch (e) {
-      if (e?.name !== 'AbortError') setNote('Paylaşım açılamadı; "Resmi indir" ile kaydedebilirsin.');
+      if (e?.name !== 'AbortError') setNote(t('Paylaşım açılamadı; "Resmi indir" ile kaydedebilirsin.'));
     }
   };
 
@@ -133,28 +134,29 @@ export default function JourneyPoster() {
             height={ART_H}
             className="block h-auto w-full -rotate-1 rounded-2xl border-2 border-edge shadow-pop-lg"
             role="img"
-            aria-label={`Yolculuk resmi: ${model.days.length} günün izinden oluşan boyalı bir tuval`}
+            aria-label={t('Yolculuk resmi: {n} günün izinden oluşan boyalı bir tuval', { n: model.days.length })}
           />
           <Star color={C.sun} className="animate-wobble absolute -right-4 -top-5 h-12 w-12" />
         </div>
 
         <div className="min-w-0">
-          <p className="-rotate-1 font-hand text-2xl font-bold text-clay">Senin renklerinle, senin günlerinle</p>
+          <p className="-rotate-1 font-hand text-2xl font-bold text-clay">{t('Senin renklerinle, senin günlerinle')}</p>
           <h2 className="poster-shadow font-display text-4xl" style={{ '--ps': C.lime }}>
-            Yolculuk resmin
+            {t('Yolculuk resmin')}
           </h2>
           <p className="mt-3 max-w-xl leading-relaxed text-ink-soft">
-            Her sabah yazın bu tuvalde bir iz bırakıyor. Resim sen yazdıkça kendi kendine boyanıyor; yolculuğun sonunda tamamen sana ait,
-            başka kimsede olmayan bir tablo çıkacak.
+            {t(
+              'Her sabah yazın bu tuvalde bir iz bırakıyor. Resim sen yazdıkça kendi kendine boyanıyor; yolculuğun sonunda tamamen sana ait, başka kimsede olmayan bir tablo çıkacak.',
+            )}
           </p>
 
           <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {HOW.map(([title, text], i) => (
-              <li key={title} className="rounded-2xl border-2 border-edge bg-cream p-3 text-sm leading-relaxed">
+              <li key={i} className="rounded-2xl border-2 border-edge bg-cream p-3 text-sm leading-relaxed">
                 <span className="mr-1.5 inline-flex items-center gap-1 font-display text-base">
-                  <Sparkle color={[C.pink, C.sun, C.sky, C.lime, C.lilac][i]} className="h-4 w-4" /> {title}
+                  <Sparkle color={[C.pink, C.sun, C.sky, C.lime, C.lilac][i]} className="h-4 w-4" /> {title()}
                 </span>
-                <span className="text-ink-soft">{text}</span>
+                <span className="text-ink-soft">{text()}</span>
               </li>
             ))}
           </ul>
@@ -163,11 +165,11 @@ export default function JourneyPoster() {
             <div className="mt-5 space-y-3">
               {themes.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Resminde neler var</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">{t('Resminde neler var')}</p>
                   <ul className="mt-2 flex flex-wrap gap-2">
-                    {themes.map((t) => (
-                      <li key={t.id} className="rounded-full border-2 border-edge bg-surface px-2.5 py-0.5 text-sm font-bold">
-                        {t.label} → {MOTIF_NAMES[t.motif]} <span className="text-muted">×{model.themeTotals[t.id]}</span>
+                    {themes.map((theme) => (
+                      <li key={theme.id} className="rounded-full border-2 border-edge bg-surface px-2.5 py-0.5 text-sm font-bold">
+                        {theme.label} → {MOTIF_NAMES[theme.motif]} <span className="text-muted">×{model.themeTotals[theme.id]}</span>
                       </li>
                     ))}
                   </ul>
@@ -175,7 +177,7 @@ export default function JourneyPoster() {
               )}
               {used.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Renklerin</span>
+                  <span className="mr-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">{t('Renklerin')}</span>
                   {used.map((m) => (
                     <span key={m.id} title={m.name} className="h-6 w-6 rounded-full border-2 border-edge" style={{ backgroundColor: m.hex }} />
                   ))}
@@ -185,21 +187,21 @@ export default function JourneyPoster() {
           ) : (
             <p className="mt-5 flex items-start gap-2 text-sm font-semibold text-ink-soft">
               <Sparkles size={16} className="mt-0.5 shrink-0 text-clay" />
-              Tuvalin şimdilik sadece bir zemin. İlk Sabah Yazını yazıp bir renk seçtiğinde ilk izin belirecek.
+              {t('Tuvalin şimdilik sadece bir zemin. İlk Sabah Yazını yazıp bir renk seçtiğinde ilk izin belirecek.')}
             </p>
           )}
 
           <p className="mt-4 max-w-xl text-xs leading-relaxed text-muted">
-            Yazdıkların resme yazılmaz ve bu tarayıcıdan çıkmaz; resim için yalnızca bazı kelimelere bakılır.
+            {t('Yazdıkların resme yazılmaz ve bu tarayıcıdan çıkmaz; resim için yalnızca bazı kelimelere bakılır.')}
           </p>
 
-          <Field label="Resmin imzası" hint="İsteğe bağlı. Sağ alt köşedeki etikette görünür." className="mt-5 max-w-sm">
+          <Field label={t('Resmin imzası')} hint={t('İsteğe bağlı. Sağ alt köşedeki etikette görünür.')} className="mt-5 max-w-sm">
             <input
               className={inputClass}
               value={data.settings.name || ''}
               maxLength={40}
               onChange={(e) => updateSettings({ name: e.target.value })}
-              placeholder="ör. adın ya da takma adın"
+              placeholder={t('ör. adın ya da takma adın')}
             />
           </Field>
 
@@ -209,35 +211,36 @@ export default function JourneyPoster() {
                 href={ready.url}
                 download={fileName}
                 className={buttonClass('primary', 'lg')}
-                onClick={() => setNote('İndirme başladı. Dosya genellikle İndirilenler klasörüne düşer.')}
+                onClick={() => setNote(t('İndirme başladı. Dosya genellikle İndirilenler klasörüne düşer.'))}
               >
-                <Download size={18} strokeWidth={2.6} /> Resmi indir (JPG)
+                <Download size={18} strokeWidth={2.6} /> {t('Resmi indir (JPG)')}
               </a>
             ) : failed ? (
               <Button variant="primary" size="lg" onClick={retry} disabled={retrying}>
-                <RotateCcw size={18} strokeWidth={2.6} /> {retrying ? 'Hazırlanıyor…' : 'Tekrar dene ve indir'}
+                <RotateCcw size={18} strokeWidth={2.6} /> {retrying ? t('Hazırlanıyor…') : t('Tekrar dene ve indir')}
               </Button>
             ) : (
               <Button variant="primary" size="lg" disabled aria-busy="true">
-                <Download size={18} strokeWidth={2.6} /> Hazırlanıyor…
+                <Download size={18} strokeWidth={2.6} /> {t('Hazırlanıyor…')}
               </Button>
             )}
             {shareFile && (
               <Button size="lg" onClick={share}>
-                <Share2 size={18} strokeWidth={2.4} /> Fotoğraflara kaydet / paylaş
+                <Share2 size={18} strokeWidth={2.4} /> {t('Fotoğraflara kaydet / paylaş')}
               </Button>
             )}
-            <Button size="lg" onClick={reroll} title="Aynı izlerle yeni bir yerleşim dener">
-              <Shuffle size={18} strokeWidth={2.4} /> Başka bir kompozisyon
+            <Button size="lg" onClick={reroll} title={t('Aynı izlerle yeni bir yerleşim dener')}>
+              <Shuffle size={18} strokeWidth={2.4} /> {t('Başka bir kompozisyon')}
             </Button>
           </div>
           <p className="mt-3 text-xs font-semibold text-muted" aria-live="polite">
             {note ||
               (ready
-                ? `JPG · ${ready.w} × ${ready.h} piksel · ${mb(ready.blob.size)} MB${shareFile ? ' · Telefonda galeriye kaydetmek için "Fotoğraflara kaydet"e dokun.' : ''}`
+                ? t('JPG · {w} × {h} piksel · {mb} MB', { w: ready.w, h: ready.h, mb: mb(ready.blob.size) }) +
+                  (shareFile ? ` · ${t('Telefonda galeriye kaydetmek için "Fotoğraflara kaydet"e dokun.')}` : '')
                 : failed
-                  ? 'Resim hazırlanırken bir sorun oldu.'
-                  : 'Yüksek çözünürlüklü dosya hazırlanıyor…')}
+                  ? t('Resim hazırlanırken bir sorun oldu.')
+                  : t('Yüksek çözünürlüklü dosya hazırlanıyor…'))}
           </p>
         </div>
       </div>

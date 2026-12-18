@@ -6,6 +6,6 @@ export const wordCount = (text = '') => {
   return t ? t.split(/\s+/u).length : 0;
 };
 
-const nfInt = new Intl.NumberFormat('tr-TR');
+import { locale } from '../i18n';
 
-export const formatNumber = (n) => nfInt.format(n);
+export const formatNumber = (n) => new Intl.NumberFormat(locale()).format(n);

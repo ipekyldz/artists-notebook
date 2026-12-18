@@ -1,4 +1,5 @@
 // Tarihler yerel saat diliminde 'YYYY-AA-GG' anahtarı olarak tutulur.
+import { locale, t } from '../i18n';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -20,21 +21,21 @@ export const addDays = (key, days) => {
 };
 
 export const formatLong = (key) =>
-  fromKey(key).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  fromKey(key).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 export const formatMedium = (key) =>
-  fromKey(key).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  fromKey(key).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
-export const formatShort = (key) => fromKey(key).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+export const formatShort = (key) => fromKey(key).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 
-export const formatWeekday = (key) => fromKey(key).toLocaleDateString('tr-TR', { weekday: 'long' });
+export const formatWeekday = (key) => fromKey(key).toLocaleDateString(locale(), { weekday: 'long' });
 
-export const formatTime = (date) => date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+export const formatTime = (date) => date.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 export const greeting = (date = new Date()) => {
   const h = date.getHours();
-  if (h < 5) return 'İyi geceler';
-  if (h < 12) return 'Günaydın';
-  if (h < 18) return 'İyi günler';
-  return 'İyi akşamlar';
+  if (h < 5) return t('İyi geceler');
+  if (h < 12) return t('Günaydın');
+  if (h < 18) return t('İyi günler');
+  return t('İyi akşamlar');
 };

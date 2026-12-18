@@ -6,12 +6,20 @@ import { backupJSON, download, fullMarkdown } from '../lib/export';
 import { looksLikeBackup, normalizeData } from '../lib/storage';
 import { wordCount } from '../lib/text';
 import { Button, ConfirmButton, Modal } from './ui';
+import { locale, t } from '../i18n';
 
 const summarize = (d) => ({
   pages: Object.values(d.pages).filter((p) => wordCount(p.text) > 0).length,
   dates: Object.keys(d.artistDates).length,
   checkins: Object.keys(d.checkins).length,
 });
+
+const counts = (s) =>
+  [
+    t('{n} sabah yazısı', { n: s.pages }),
+    t('{n} randevu', { n: s.dates }),
+    t('{n} değerlendirme', { n: s.checkins }),
+  ].join(' · ');
 
 function Section({ title, children }) {
   return (
@@ -48,57 +56,63 @@ export default function BackupDialog({ open, onClose }) {
       setMessage(null);
     } catch {
       setPending(null);
-      setMessage({ tone: 'error', text: 'Bu dosya geçerli bir Sanatçı Defteri yedeği gibi görünmüyor.' });
+      setMessage({ tone: 'error', text: t('Bu dosya geçerli bir Sanatçı Defteri yedeği gibi görünmüyor.') });
     }
   };
 
   const applyImport = () => {
     replaceData(pending.data);
     setPending(null);
-    setMessage({ tone: 'ok', text: 'Yedek yüklendi. Tüm verilerin geri geldi.' });
+    setMessage({ tone: 'ok', text: t('Yedek yüklendi. Tüm verilerin geri geldi.') });
   };
 
   return (
-    <Modal open={open} onClose={close} title="Yedekle ve dışa aktar">
+    <Modal open={open} onClose={close} title={t('Yedekle ve dışa aktar')}>
       <div className="space-y-6">
         <p className="text-sm leading-relaxed text-ink-soft">
-          Tüm verilerin yalnızca bu cihazda, bu tarayıcıda saklanıyor; hiçbir sunucuya gönderilmiyor ({current.pages} sabah yazısı, {current.dates} randevu, {current.checkins}{' '}
-          değerlendirme · {(bytes / 1024).toFixed(1).replace('.', ',')} KB). Tarayıcı verilerini temizlersen kaybolmaması için düzenli yedek al.
+          {t(
+            'Tüm verilerin yalnızca bu cihazda, bu tarayıcıda saklanıyor; hiçbir sunucuya gönderilmiyor ({counts} · {kb} KB). Tarayıcı verilerini temizlersen kaybolmaması için düzenli yedek al.',
+            {
+              counts: counts(current),
+              kb: (bytes / 1024).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+            },
+          )}
         </p>
 
-        <Section title="Dışa aktar">
+        <Section title={t('Dışa aktar')}>
           <div className="grid gap-2 sm:grid-cols-2">
-            <Button variant="primary" onClick={() => download(`sanatci-defteri-yedek-${stamp}.json`, backupJSON(data), 'application/json')}>
-              <FileJson size={16} /> JSON yedeği indir
+            <Button variant="primary" onClick={() => download(`${t('sanatci-defteri-yedek')}-${stamp}.json`, backupJSON(data), 'application/json')}>
+              <FileJson size={16} /> {t('JSON yedeği indir')}
             </Button>
-            <Button onClick={() => download(`sanatci-defteri-${stamp}.md`, fullMarkdown(data), 'text/markdown')}>
-              <FileDown size={16} /> Markdown defter
+            <Button onClick={() => download(`${t('sanatci-defteri')}-${stamp}.md`, fullMarkdown(data), 'text/markdown')}>
+              <FileDown size={16} /> {t('Markdown defter')}
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted">
-            JSON geri yüklemek içindir; Markdown ise okunabilir, yazdırılabilir bir defter dökümüdür. İkisi de düz metindir, yazdıkların
-            içinde açıkça durur; onları güvendiğin bir yerde sakla.
+            {t(
+              'JSON geri yüklemek içindir; Markdown ise okunabilir, yazdırılabilir bir defter dökümüdür. İkisi de düz metindir, yazdıkların içinde açıkça durur; onları güvendiğin bir yerde sakla.',
+            )}
           </p>
         </Section>
 
-        <Section title="İçe aktar">
+        <Section title={t('İçe aktar')}>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={onFile} />
           <Button onClick={() => fileRef.current?.click()}>
-            <Upload size={16} /> JSON yedeği seç
+            <Upload size={16} /> {t('JSON yedeği seç')}
           </Button>
           {pending && (
             <div className="animate-rise mt-4 rounded-xl border-2 border-edge bg-cream p-4 text-sm">
               <p className="font-bold">{pending.name}</p>
               <p className="mt-1 text-ink-soft">
-                {summarize(pending.data).pages} sabah yazısı · {summarize(pending.data).dates} randevu · {summarize(pending.data).checkins} değerlendirme
+                {counts(summarize(pending.data))}
               </p>
-              <p className="mt-2 text-clay">Yüklemek, bu tarayıcıdaki mevcut verilerin yerini alır.</p>
+              <p className="mt-2 text-clay">{t('Yüklemek, bu tarayıcıdaki mevcut verilerin yerini alır.')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <ConfirmButton variant="primary" size="sm" onConfirm={applyImport} confirmLabel="Eminim, yükle">
-                  Mevcut verilerin yerine yükle
+                <ConfirmButton variant="primary" size="sm" onConfirm={applyImport} confirmLabel={t('Eminim, yükle')}>
+                  {t('Mevcut verilerin yerine yükle')}
                 </ConfirmButton>
                 <Button variant="ghost" size="sm" onClick={() => setPending(null)}>
-                  Vazgeç
+                  {t('Vazgeç')}
                 </Button>
               </div>
             </div>
@@ -110,19 +124,19 @@ export default function BackupDialog({ open, onClose }) {
           )}
         </Section>
 
-        <Section title="Sıfırla">
+        <Section title={t('Sıfırla')}>
           <ConfirmButton
             variant="danger"
             size="sm"
             onConfirm={() => {
               resetData();
-              setMessage({ tone: 'ok', text: 'Tüm veriler silindi. Yolculuk yeniden başlıyor.' });
+              setMessage({ tone: 'ok', text: t('Tüm veriler silindi. Yolculuk yeniden başlıyor.') });
             }}
-            confirmLabel="Geri alınamaz. Tümünü sil?"
+            confirmLabel={t('Geri alınamaz. Tümünü sil?')}
           >
-            <Trash2 size={14} /> Tüm verileri sil
+            <Trash2 size={14} /> {t('Tüm verileri sil')}
           </ConfirmButton>
-          <p className="mt-2 text-xs text-muted">Önce bir JSON yedeği almanı öneririm.</p>
+          <p className="mt-2 text-xs text-muted">{t('Önce bir JSON yedeği almanı öneririm.')}</p>
         </Section>
       </div>
     </Modal>

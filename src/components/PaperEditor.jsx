@@ -5,16 +5,17 @@ import { DAILY_GOAL, formatNumber } from '../lib/text';
 import { formatLong } from '../lib/dates';
 import { AutoTextarea, Button, ProgressBar } from './ui';
 import { C } from '../lib/palette';
+import { t } from '../i18n';
 
-const PLACEHOLDER =
-  'Aklından geçen her şeyi yaz. Düzeltme yok, geri dönüp okuma yok, yargılama yok. Sadece elinin akmasına izin ver…';
+const placeholder = () =>
+  t('Aklından geçen her şeyi yaz. Düzeltme yok, geri dönüp okuma yok, yargılama yok. Sadece elinin akmasına izin ver…');
 
 export function progressMessage(words) {
-  if (words === 0) return 'Günlük hedef 750 kelime. Başlamak için ilk cümle yeterli.';
-  if (words < 250) return 'Isınıyorsun, kalemi durdurma.';
-  if (words < 500) return 'Üçte biri geride kaldı. Akışa bırak.';
-  if (words < DAILY_GOAL) return 'Son düzlüktesin, neredeyse tamam.';
-  return 'Hedef tamam! Bugünlük bu kadar yeterli — istersen devam et.';
+  if (words === 0) return t('Günlük hedef 750 kelime. Başlamak için ilk cümle yeterli.');
+  if (words < 250) return t('Isınıyorsun, kalemi durdurma.');
+  if (words < 500) return t('Üçte biri geride kaldı. Akışa bırak.');
+  if (words < DAILY_GOAL) return t('Son düzlüktesin, neredeyse tamam.');
+  return t('Hedef tamam! Bugünlük bu kadar yeterli — istersen devam et.');
 }
 
 export function WordProgress({ words, compact = false }) {
@@ -26,13 +27,13 @@ export function WordProgress({ words, compact = false }) {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-sm font-semibold">
-          <span className="font-display text-4xl leading-none">{formatNumber(words)}</span> / {DAILY_GOAL} kelime
+          <span className="font-display text-4xl leading-none">{formatNumber(words)}</span> / {DAILY_GOAL} {t('kelime')}
         </p>
         <p className="text-sm font-semibold">
-          <span className="font-display text-lg">%{Math.min(100, Math.round((words / DAILY_GOAL) * 100))}</span> tamam
+          <span className="font-display text-lg">{t('%{pct}', { pct: Math.min(100, Math.round((words / DAILY_GOAL) * 100)) })}</span> {t('tamam')}
         </p>
       </div>
-      <ProgressBar value={words} max={DAILY_GOAL} color={C.pink} className="mt-3" ticks={[33.33, 66.66]} label="Günlük hedef ilerlemesi" />
+      <ProgressBar value={words} max={DAILY_GOAL} color={C.pink} className="mt-3" ticks={[33.33, 66.66]} label={t('Günlük hedef ilerlemesi')} />
       {!compact && <p className={`mt-3 text-sm ${done ? 'font-bold' : 'font-medium'}`}>{progressMessage(words)}</p>}
     </div>
   );
@@ -46,9 +47,9 @@ export function NoEraseToggle({ on, onToggle, size = 'sm' }) {
       size={size}
       onClick={onToggle}
       aria-pressed={on}
-      title={on ? 'Silme kapalı. Açmak için tıkla.' : 'Silmeyi kapat: yalnızca ileri yaz'}
+      title={on ? t('Silme kapalı. Açmak için tıkla.') : t('Silmeyi kapat: yalnızca ileri yaz')}
     >
-      {on ? <Lock size={15} strokeWidth={2.6} /> : <LockOpen size={15} strokeWidth={2.4} />} Geri dönme yok
+      {on ? <Lock size={15} strokeWidth={2.6} /> : <LockOpen size={15} strokeWidth={2.4} />} {t('Geri dönme yok')}
     </Button>
   );
 }
@@ -64,18 +65,20 @@ export function NoEraseCard({ on, onToggle }) {
         {on ? <Lock size={20} strokeWidth={2.6} /> : <LockOpen size={20} strokeWidth={2.4} />}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-display text-xl leading-tight">Geri dönme yok {on ? '· açık' : ''}</p>
+        <p className="font-display text-xl leading-tight">
+          {t('Geri dönme yok')} {on ? `· ${t('açık')}` : ''}
+        </p>
         <p className={`mt-0.5 text-sm leading-relaxed ${on ? 'font-medium' : 'text-ink-soft'}`}>
           {on
-            ? 'Silme tuşu, kesme ve geri alma kapalı. Yazım hatalarını düzeltme, içindeki eleştirmeni dinleme; sadece ileri yaz.'
-            : 'Açarsan silme tuşu çalışmaz: yazdığını düzeltemezsin, yalnızca ileri yazarsın. Eleştirmenini susturmanın en kolay yolu.'}
+            ? t('Silme tuşu, kesme ve geri alma kapalı. Yazım hatalarını düzeltme, içindeki eleştirmeni dinleme; sadece ileri yaz.')
+            : t('Açarsan silme tuşu çalışmaz: yazdığını düzeltemezsin, yalnızca ileri yazarsın. Eleştirmenini susturmanın en kolay yolu.')}
         </p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label="Geri dönme yok: silmeyi kapat"
+        aria-label={t('Geri dönme yok: silmeyi kapat')}
         onClick={onToggle}
         className={`relative h-9 w-16 shrink-0 rounded-full border-2 border-edge transition-colors duration-200 ${on ? 'bg-night' : 'bg-cream'}`}
       >
@@ -103,7 +106,7 @@ export function PaperEditor({ value, onChange, large = false, autoFocus = false,
           <span
             className="absolute right-3 top-1/2 flex -translate-y-1/2 rotate-2 items-center gap-1 rounded-full border-2 border-edge bg-surface px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-ink"
           >
-            <Lock size={11} strokeWidth={3} /> Silme kapalı
+            <Lock size={11} strokeWidth={3} /> {t('Silme kapalı')}
           </span>
         )}
       </div>
@@ -112,9 +115,9 @@ export function PaperEditor({ value, onChange, large = false, autoFocus = false,
         value={value}
         onChange={onChange}
         autoFocus={autoFocus}
-        placeholder={PLACEHOLDER}
+        placeholder={placeholder()}
         spellCheck={false}
-        aria-label="Sabah Yazısı alanı"
+        aria-label={t('Sabah Yazısı alanı')}
         className={`lined-paper ${large ? 'lined-large min-h-[80vh] text-[1.2rem] sm:text-[1.3rem]' : 'min-h-[65vh] text-[1.05rem] sm:text-[1.13rem]'} bg-sheet pb-16 pr-5 font-serif text-ink outline-none placeholder:italic placeholder:text-muted/60 sm:pr-10`}
       />
     </div>
@@ -146,17 +149,17 @@ export function FocusMode({ dateKey, value, onChange, words, onClose, color, noE
   const pct = Math.min(100, (words / DAILY_GOAL) * 100);
 
   return createPortal(
-    <div className="animate-fade fixed inset-0 z-50 overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-label="Odak modu">
+    <div className="animate-fade fixed inset-0 z-50 overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-label={t('Odak modu')}>
       <div className="sticky top-0 z-10 bg-gradient-to-b from-paper via-paper/90 to-transparent opacity-40 transition-opacity duration-300 hover:opacity-100 focus-within:opacity-100">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-4">
           <p className="truncate text-sm capitalize text-muted">{formatLong(dateKey)}</p>
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden text-sm text-muted sm:inline">
-              {formatNumber(words)} / {formatNumber(DAILY_GOAL)} kelime
+              {formatNumber(words)} / {formatNumber(DAILY_GOAL)} {t('kelime')}
             </span>
             <NoEraseToggle on={noErase} onToggle={onToggleNoErase} />
             <Button variant="ghost" size="sm" onClick={onClose}>
-              <Minimize2 size={15} /> Çık
+              <Minimize2 size={15} /> {t('Çık')}
             </Button>
           </div>
         </div>
